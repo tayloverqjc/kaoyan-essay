@@ -1,28 +1,31 @@
 import React from 'react';
 import {
-  BookmarkPlus,
+  AlertTriangle,
   BookmarkCheck,
+  BookmarkPlus,
   Check,
   ChevronDown,
   ChevronUp,
   Eye,
   EyeOff,
+  Printer,
   RotateCcw,
-  Square,
-  Volume2,
+  Scissors,
 } from 'lucide-react';
 import { CourseDataset, EssayItem, MasteryLevel, MemoryMode, UserState } from '../types';
 import {
   DictationResult,
+  addChunkMarkers,
   alignParagraphSentences,
+  extractEssayTrapWords,
   gradeDictation,
   parseBoldSegments,
   stripBold,
   toFirstLetterMask,
   tokenizeText,
 } from '../utils/textParser';
-import { isSpeechSupported, speakText, stopSpeaking } from '../utils/speech';
 import { PromptVisual } from './PromptVisual';
+import { PrintWorksheet } from './PrintWorksheet';
 
 interface EssayStudioProps {
   dataset: CourseDataset;
@@ -35,19 +38,19 @@ interface EssayStudioProps {
   onToggleStep: (essayId: string, step: number) => void;
   onRecordScore: (essayId: string, score: number) => void;
   onToggleWeak: (id: string, sourceLabel: string, en: string, zh: string) => void;
-  onChangeSpeechRate: (rate: number) => void;
+  onToggleSpelledWord: (word: string) => void;
 }
 
 const MODES: { id: MemoryMode; label: string; tip: string }[] = [
   {
     id: 'study',
     label: '精读对照',
-    tip: '蓝色高亮为石雷鹏标注的万能功能句。点击任意英文句子即可单独跟读发音。',
+    tip: '蓝色高亮为石雷鹏标注的万能功能句。点击任意英文句子即可单独遮盖抽背，再次点击展开核对。',
   },
   {
     id: 'skeleton',
     label: '骨架透视',
-    tip: '已弱化话题替换词，只保留整篇可迁移的万能功能句骨架（鼠标悬停可还原非骨架词）。',
+    tip: '已弱化话题替换词，只保留可跨题复用的万能功能句骨架（悬停非骨架词可还原，点击任意句子可单独遮盖）。',
   },
   {
     id: 'cloze',
@@ -77,7 +80,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   onToggleStep,
   onRecordScore,
   onToggleWeak,
-  onChangeSpeechRate,
+  onToggleSpelledWord,
 }) => {
   const [filter, setFilter] = React.useState<'all' | 'small' | 'big' | 'new'>('all');
   const [search, setSearch] = React.useState('');
@@ -85,16 +88,20 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   const [showScaffold, setShowScaffold] = React.useState(true);
   const [showZh, setShowZh] = React.useState(true);
 
+  // Cognitive reading aids (Option A upgrades)
+  const [showChunks, setShowChunks] = React.useState(false);
+  const [showTraps, setShowTraps] = React.useState(false);
+  const [maskVocabZh, setMaskVocabZh] = React.useState(false);
+  const [peekedVocab, setPeekedVocab] = React.useState<Record<number, boolean>>({});
+  const [maskedSentences, setMaskedSentences] = React.useState<Record<string, boolean>>({});
+  const [showPrintModal, setShowPrintModal] = React.useState(false);
+
   // Interactive cloze & first-letter reveal states (reset on essay switch)
   const [revealedCloze, setRevealedCloze] = React.useState<Record<string, boolean>>({});
   const [peekedWords, setPeekedWords] = React.useState<Record<string, boolean>>({});
   const [revealedRecallParas, setRevealedRecallParas] = React.useState<Record<number, boolean>>({});
   const [dictationDrafts, setDictationDrafts] = React.useState<Record<number, string>>({});
   const [dictationResults, setDictationResults] = React.useState<Record<number, DictationResult>>({});
-
-  // Speech state
-  const [speakingKey, setSpeakingKey] = React.useState<string | null>(null);
-  const playQueueCancelRef = React.useRef<boolean>(false);
 
   const essay: EssayItem = React.useMemo(
     () => dataset.essays.find((e) => e.id === selectedEssayId) || dataset.essays[0],
@@ -107,17 +114,9 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
     setRevealedRecallParas({});
     setDictationDrafts({});
     setDictationResults({});
-    playQueueCancelRef.current = true;
-    stopSpeaking();
-    setSpeakingKey(null);
+    setMaskedSentences({});
+    setPeekedVocab({});
   }, [essay.id]);
-
-  React.useEffect(() => {
-    return () => {
-      playQueueCancelRef.current = true;
-      stopSpeaking();
-    };
-  }, []);
 
   const filteredEssays = React.useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -134,58 +133,24 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
     });
   }, [dataset.essays, filter, search]);
 
+  const vocabWordSet = React.useMemo(() => {
+    const set = new Set<string>();
+    for (const v of essay.vocab) {
+      const words = v.term.toLowerCase().match(/[a-z]+/g) || [];
+      words.forEach((w) => set.add(w));
+    }
+    return set;
+  }, [essay.vocab]);
+
+  const trapWords = React.useMemo(
+    () => extractEssayTrapWords(essay.essay.paragraphs, essay.vocab),
+    [essay.essay.paragraphs, essay.vocab]
+  );
+
   const progress = state.essayProgress[essay.id] || {
     level: 'unseen',
     reviewCount: 0,
     completedSteps: [],
-  };
-
-  const handleSpeakSingle = (key: string, text: string) => {
-    if (speakingKey === key) {
-      playQueueCancelRef.current = true;
-      stopSpeaking();
-      setSpeakingKey(null);
-      return;
-    }
-    playQueueCancelRef.current = true;
-    setSpeakingKey(key);
-    speakText(text, {
-      rate: state.speechRate,
-      onEnd: () => setSpeakingKey((curr) => (curr === key ? null : curr)),
-      onError: () => setSpeakingKey(null),
-    });
-  };
-
-  const handlePlayFullEssay = () => {
-    if (speakingKey === 'full-essay' || speakingKey?.startsWith('queue-')) {
-      playQueueCancelRef.current = true;
-      stopSpeaking();
-      setSpeakingKey(null);
-      return;
-    }
-    playQueueCancelRef.current = false;
-    const queue: { key: string; text: string }[] = [];
-    essay.essay.paragraphs.forEach((p, pi) => {
-      const sents = alignParagraphSentences(p.en, p.zh);
-      sents.forEach((s, si) => {
-        queue.push({ key: `queue-${pi}-${si}`, text: s.en });
-      });
-    });
-
-    const playNext = (idx: number) => {
-      if (playQueueCancelRef.current || idx >= queue.length) {
-        setSpeakingKey(null);
-        return;
-      }
-      const item = queue[idx];
-      setSpeakingKey(item.key);
-      speakText(item.text, {
-        rate: state.speechRate,
-        onEnd: () => playNext(idx + 1),
-        onError: () => setSpeakingKey(null),
-      });
-    };
-    playNext(0);
   };
 
   const handleCheckDictation = (paraIdx: number, targetEn: string) => {
@@ -196,48 +161,33 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
     onRecordScore(essay.id, result.functionalAccuracy);
   };
 
-  const revealAllCurrentMode = (reveal: boolean) => {
+  const resetCurrentMasking = () => {
     if (memoryMode === 'cloze') {
-      if (!reveal) {
-        setRevealedCloze({});
-        return;
-      }
-      const next: Record<string, boolean> = {};
-      essay.essay.paragraphs.forEach((p, pi) => {
-        parseBoldSegments(p.en).forEach((seg, si) => {
-          if (seg.isFunctional) next[`${pi}-${si}`] = true;
-        });
-      });
-      setRevealedCloze(next);
+      setRevealedCloze({});
     } else if (memoryMode === 'first-letter') {
-      if (!reveal) {
-        setPeekedWords({});
-        return;
-      }
-      const next: Record<string, boolean> = {};
-      essay.essay.paragraphs.forEach((p, pi) => {
-        tokenizeText(p.en).forEach((tok) => {
-          if (tok.isWord) next[`${pi}-${tok.index}`] = true;
-        });
-      });
-      setPeekedWords(next);
+      setPeekedWords({});
     } else if (memoryMode === 'recall') {
-      if (!reveal) {
-        setRevealedRecallParas({});
-        return;
-      }
-      const next: Record<number, boolean> = {};
-      essay.essay.paragraphs.forEach((_, pi) => {
-        next[pi] = true;
-      });
-      setRevealedRecallParas(next);
+      setRevealedRecallParas({});
+    } else {
+      setMaskedSentences({});
     }
+  };
+
+  const toggleMaskWholeParagraph = (pi: number, sentCount: number) => {
+    const keys = Array.from({ length: sentCount }, (_, si) => `sent-${pi}-${si}`);
+    const allMasked = keys.every((k) => maskedSentences[k]);
+    setMaskedSentences((prev) => {
+      const next = { ...prev };
+      keys.forEach((k) => {
+        next[k] = !allMasked;
+      });
+      return next;
+    });
   };
 
   const currentIndex = dataset.essays.findIndex((e) => e.id === essay.id);
   const nextEssay = dataset.essays[(currentIndex + 1) % dataset.essays.length];
   const activeModeObj = MODES.find((m) => m.id === memoryMode) || MODES[0];
-  const isPlayingFull = Boolean(speakingKey && speakingKey.startsWith('queue-'));
 
   const categoryText =
     essay.category === 'small'
@@ -246,6 +196,51 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
       ? `大作文 ${String(essay.number).padStart(2, '0')}`
       : '2027 新大纲样题';
 
+  const renderInnerFragment = (rawText: string, keyPrefix: string) => {
+    const parts = rawText.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*|\/|[^A-Za-z0-9/]+/g) || [];
+    return parts.map((part, idx) => {
+      if (showChunks && part === '/') {
+        return (
+          <span key={`${keyPrefix}-${idx}`} className="chunk-slash" aria-hidden="true">
+            /
+          </span>
+        );
+      }
+      const isWord = /[A-Za-z]/.test(part);
+      const isTrapHighlighted =
+        showTraps &&
+        isWord &&
+        !state.spelledWords[part.toLowerCase()] &&
+        trapWords.some((tw) => tw.word === part.toLowerCase());
+
+      if (isTrapHighlighted) {
+        return (
+          <span key={`${keyPrefix}-${idx}`} className="trap-word-mark">
+            {part}
+          </span>
+        );
+      }
+      return <React.Fragment key={`${keyPrefix}-${idx}`}>{part}</React.Fragment>;
+    });
+  };
+
+  const renderStyledTokens = (textWithBold: string) => {
+    const formatted = showChunks ? addChunkMarkers(textWithBold) : textWithBold;
+    const segs = parseBoldSegments(formatted);
+
+    return segs.map((seg, si) =>
+      seg.isFunctional ? (
+        <strong key={si} className="func-highlight">
+          {renderInnerFragment(seg.text, `f-${si}`)}
+        </strong>
+      ) : (
+        <span key={si} className="prose-filler">
+          {renderInnerFragment(seg.text, `p-${si}`)}
+        </span>
+      )
+    );
+  };
+
   const renderParagraphInteractive = (en: string, zh: string, pi: number) => {
     if (memoryMode === 'study' || memoryMode === 'skeleton') {
       const aligned = alignParagraphSentences(en, zh);
@@ -253,28 +248,37 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
         <p className={`essay-prose ${memoryMode === 'skeleton' ? 'mode-skeleton' : ''}`}>
           {aligned.map((sent, si) => {
             const sentKey = `sent-${pi}-${si}`;
-            const queueKey = `queue-${pi}-${si}`;
-            const isSpeaking = speakingKey === sentKey || speakingKey === queueKey;
-            const segs = parseBoldSegments(sent.en);
+            const isMasked = Boolean(maskedSentences[sentKey]);
+
+            if (isMasked) {
+              return (
+                <React.Fragment key={sentKey}>
+                  <button
+                    type="button"
+                    className="sent-masked-pill"
+                    onClick={() =>
+                      setMaskedSentences((prev) => ({ ...prev, [sentKey]: false }))
+                    }
+                    title="点击展开核对原句"
+                  >
+                    <Eye size={14} style={{ flexShrink: 0, marginTop: 3 }} />
+                    <span>{sent.zh}</span>
+                  </button>{' '}
+                </React.Fragment>
+              );
+            }
+
             return (
               <React.Fragment key={sentKey}>
                 <span
-                  className={`sent-span ${isSpeaking ? 'speaking' : ''}`}
-                  onClick={() => handleSpeakSingle(sentKey, sent.en)}
-                  title="点击跟读本句"
+                  className="sent-span"
+                  onClick={() =>
+                    setMaskedSentences((prev) => ({ ...prev, [sentKey]: true }))
+                  }
+                  title="点击单独遮盖本句进行脱稿回忆"
                   style={{ cursor: 'pointer' }}
                 >
-                  {segs.map((seg, gi) =>
-                    seg.isFunctional ? (
-                      <strong key={gi} className="func-highlight">
-                        {seg.text}
-                      </strong>
-                    ) : (
-                      <span key={gi} className="prose-filler">
-                        {seg.text}
-                      </span>
-                    )
-                  )}
+                  {renderStyledTokens(sent.en)}
                 </span>{' '}
               </React.Fragment>
             );
@@ -440,10 +444,12 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
     );
   };
 
+  const remainingTrapCount = trapWords.filter((t) => !state.spelledWords[t.word]).length;
+
   return (
     <div className="studio-layout">
       {/* Desktop Sidebar */}
-      <aside className="essay-sidebar" aria-label="20篇范文目录">
+      <aside className="essay-sidebar no-print" aria-label="20篇范文目录">
         <div className="sidebar-top">
           <div className="segmented" style={{ width: '100%' }}>
             {(
@@ -518,7 +524,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
       {/* Main Academic Workbench */}
       <div>
         {/* Mobile Essay Switcher */}
-        <div className="mobile-essay-select">
+        <div className="mobile-essay-select no-print">
           <select
             aria-label="选择背诵范文"
             value={essay.id}
@@ -547,12 +553,21 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                 {essay.isNewSyllabus ? ' · 2027 考纲重点题型' : ''}
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {progress.bestDictationScore !== undefined && (
                 <span className="study-meta-line tabular-nums" style={{ margin: 0, color: 'var(--ok)', fontWeight: 600 }}>
                   最高骨架默写 {progress.bestDictationScore}%
                 </span>
               )}
+              <button
+                type="button"
+                className="btn-subtle"
+                onClick={() => setShowPrintModal(true)}
+                title="生成可打印或另存 PDF 的 A4 挖空/全盲默写纸"
+              >
+                <Printer size={15} />
+                A4 默写纸
+              </button>
             </div>
           </header>
 
@@ -654,28 +669,53 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
 
                   {essay.vocab.length > 0 && (
                     <div>
-                      <h3 style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--ink-muted)' }}>
-                        扫清生词（点击单词听发音）
-                      </h3>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                        <h3 style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--ink-muted)' }}>
+                          词汇预习（扫清生词障碍）
+                        </h3>
+                        <button
+                          type="button"
+                          className="text-link-btn"
+                          onClick={() => {
+                            setMaskVocabZh((v) => !v);
+                            setPeekedVocab({});
+                          }}
+                        >
+                          {maskVocabZh ? '显示全部释义' : '遮中文自测'}
+                        </button>
+                      </div>
                       <div className="vocab-preview-grid">
-                        {essay.vocab.map((v, vi) => (
-                          <div key={`${v.term}-${vi}`} className="vocab-preview-item">
-                            <button
-                              type="button"
-                              style={{ border: 'none', background: 'none', padding: 0, textAlign: 'left' }}
-                              onClick={() => handleSpeakSingle(`vocab-${vi}`, v.term)}
+                        {essay.vocab.map((v, vi) => {
+                          const hidden = maskVocabZh && !peekedVocab[vi];
+                          return (
+                            <div
+                              key={`${v.term}-${vi}`}
+                              className="vocab-preview-item"
+                              style={{ cursor: maskVocabZh ? 'pointer' : 'default' }}
+                              onClick={() => {
+                                if (maskVocabZh) {
+                                  setPeekedVocab((p) => ({ ...p, [vi]: !p[vi] }));
+                                }
+                              }}
                             >
-                              <span className="vocab-term">{v.term}</span>
-                              {v.pos && <span className="vocab-pos">{v.pos}</span>}
-                              <span className="vocab-meaning">{v.meaning}</span>
-                            </button>
-                            {v.derivatives && v.derivatives.length > 0 && (
-                              <div style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)' }}>
-                                派：{v.derivatives.join('；')}
+                              <div>
+                                <span className="vocab-term">{v.term}</span>
+                                {v.pos && <span className="vocab-pos">{v.pos}</span>}
+                                <span className={`vocab-meaning ${hidden ? 'vocab-masked' : ''}`}>
+                                  {v.meaning}
+                                </span>
                               </div>
-                            )}
-                          </div>
-                        ))}
+                              {v.derivatives && v.derivatives.length > 0 && (
+                                <div
+                                  className={hidden ? 'vocab-masked' : ''}
+                                  style={{ fontSize: '0.8125rem', color: 'var(--ink-muted)' }}
+                                >
+                                  派：{v.derivatives.join('；')}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -702,27 +742,26 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
             </div>
 
             <div className="audio-controls">
-              {isSpeechSupported() && (
+              {(memoryMode === 'study' || memoryMode === 'skeleton') && (
                 <>
                   <button
                     type="button"
-                    className="btn-subtle"
-                    onClick={handlePlayFullEssay}
+                    className={`btn-subtle ${showChunks ? 'btn-toggle-on' : ''}`}
+                    onClick={() => setShowChunks((v) => !v)}
+                    title="按从句与功能句边界切出 / 视觉节奏块"
                   >
-                    {isPlayingFull ? <Square size={14} /> : <Volume2 size={15} />}
-                    {isPlayingFull ? '停止朗读' : '朗读全文'}
+                    <Scissors size={14} />
+                    意群断句
                   </button>
-                  <select
-                    aria-label="朗读语速"
-                    className="btn-subtle"
-                    value={state.speechRate}
-                    onChange={(e) => onChangeSpeechRate(Number(e.target.value))}
+                  <button
+                    type="button"
+                    className={`btn-subtle ${showTraps ? 'btn-toggle-on' : ''}`}
+                    onClick={() => setShowTraps((v) => !v)}
+                    title="标出本篇考研写作易拼错长词并显示音节拆解"
                   >
-                    <option value={0.75}>0.75x 慢速</option>
-                    <option value={0.9}>0.9x 跟读</option>
-                    <option value={0.95}>0.95x 标准</option>
-                    <option value={1.1}>1.1x 冲刺</option>
-                  </select>
+                    <AlertTriangle size={14} />
+                    易错拼写（{remainingTrapCount}）
+                  </button>
                 </>
               )}
 
@@ -736,21 +775,50 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                 </button>
               )}
 
-              {(memoryMode === 'cloze' || memoryMode === 'first-letter' || memoryMode === 'recall') && (
-                <button
-                  type="button"
-                  className="btn-subtle"
-                  onClick={() => revealAllCurrentMode(false)}
-                  title="重新遮盖本篇全部提示"
-                >
-                  <RotateCcw size={14} />
-                  重置遮盖
-                </button>
-              )}
+              <button
+                type="button"
+                className="btn-subtle"
+                onClick={resetCurrentMasking}
+                title="重置本篇所有单句遮盖或挖空状态"
+              >
+                <RotateCcw size={14} />
+                重置遮盖
+              </button>
             </div>
           </div>
 
           <p className="mode-tip">{activeModeObj.tip}</p>
+
+          {/* Spelling-Trap Radar Drawer (shown when 易错拼写 is toggled on) */}
+          {showTraps && trapWords.length > 0 && (memoryMode === 'study' || memoryMode === 'skeleton') && (
+            <div className="trap-drawer">
+              <div className="trap-drawer-head">
+                <span style={{ fontWeight: 700, fontSize: 'var(--text-sm)', color: 'var(--ink)' }}>
+                  本篇易错拼写词雷达（按音节记拼写，点击已会拼的词划掉）
+                </span>
+                <span className="mission-meta tabular-nums" style={{ margin: 0 }}>
+                  待攻克 {remainingTrapCount} / {trapWords.length} 词
+                </span>
+              </div>
+              <div className="trap-word-list">
+                {trapWords.map((tw) => {
+                  const done = Boolean(state.spelledWords[tw.word]);
+                  return (
+                    <button
+                      key={tw.word}
+                      type="button"
+                      className={`trap-word-btn ${done ? 'done' : ''}`}
+                      onClick={() => onToggleSpelledWord(tw.word)}
+                      title={done ? '点击取消标记' : '点击标记已会拼'}
+                    >
+                      <span className="trap-word-syllables">{tw.syllables}</span>
+                      {tw.meaning && <span className="trap-word-zh">{tw.meaning}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Essay Reading & Memorization Canvas */}
           <div className="essay-canvas">
@@ -771,7 +839,13 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
               const outlineMatch = essay.outline[pi];
               const weakId = `${essay.id}-p${pi}`;
               const isWeak = state.weakSentences.some((w) => w.id === weakId);
-              const paraSpeakKey = `para-${pi}`;
+              const sentCount = alignParagraphSentences(para.en, para.zh).length;
+              const allParaMasked =
+                sentCount > 0 &&
+                Array.from({ length: sentCount }, (_, si) => `sent-${pi}-${si}`).every(
+                  (k) => maskedSentences[k]
+                );
+
               return (
                 <div key={pi} className="para-block">
                   <div className="para-header">
@@ -780,14 +854,14 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                       {outlineMatch ? ` · ${outlineMatch.section}：${outlineMatch.steps.join(' → ')}` : ''}
                     </span>
                     <div className="para-actions">
-                      {isSpeechSupported() && (
+                      {(memoryMode === 'study' || memoryMode === 'skeleton') && (
                         <button
                           type="button"
                           className="text-link-btn"
-                          onClick={() => handleSpeakSingle(paraSpeakKey, para.en)}
+                          onClick={() => toggleMaskWholeParagraph(pi, sentCount)}
                         >
-                          {speakingKey === paraSpeakKey ? <Square size={13} /> : <Volume2 size={14} />}
-                          {speakingKey === paraSpeakKey ? '停止' : '听本段'}
+                          {allParaMasked ? <Eye size={14} /> : <EyeOff size={14} />}
+                          {allParaMasked ? '展开本段' : '逐句遮盖本段'}
                         </button>
                       )}
                       <button
@@ -870,14 +944,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
               <ul className="expr-list">
                 {essay.extraExpressions.map((ex, idx) => (
                   <li key={idx} className="expr-item">
-                    <span
-                      className="expr-en"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleSpeakSingle(`expr-${idx}`, ex.en)}
-                      title="点击发音"
-                    >
-                      {ex.en}
-                    </span>
+                    <span className="expr-en">{ex.en}</span>
                     <span className="expr-zh">{ex.zh}</span>
                   </li>
                 ))}
@@ -894,23 +961,9 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                   const isWeak = state.weakSentences.some((w) => w.id === gsWeakId);
                   return (
                     <div key={idx} className="good-sent-item">
-                      <p
-                        className="good-sent-en"
-                        style={{ cursor: 'pointer' }}
-                        onClick={() => handleSpeakSingle(`gs-${idx}`, gs.en)}
-                      >
-                        {stripBold(gs.en)}
-                      </p>
+                      <p className="good-sent-en">{stripBold(gs.en)}</p>
                       <p className="good-sent-zh">{gs.zh}</p>
                       <div style={{ display: 'flex', gap: 14, marginTop: 6 }}>
-                        <button
-                          type="button"
-                          className="text-link-btn"
-                          onClick={() => handleSpeakSingle(`gs-${idx}`, gs.en)}
-                        >
-                          <Volume2 size={13} />
-                          听发音
-                        </button>
                         <button
                           type="button"
                           className="text-link-btn"
@@ -930,6 +983,15 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
           )}
         </article>
       </div>
+
+      {/* A4 Print Worksheet Modal */}
+      {showPrintModal && (
+        <PrintWorksheet
+          essay={essay}
+          trapWords={trapWords}
+          onClose={() => setShowPrintModal(false)}
+        />
+      )}
     </div>
   );
 };

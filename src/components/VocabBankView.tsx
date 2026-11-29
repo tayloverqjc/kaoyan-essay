@@ -1,7 +1,6 @@
 import React from 'react';
-import { Check, Volume2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { CourseDataset, UserState } from '../types';
-import { isSpeechSupported, speakText } from '../utils/speech';
 
 interface VocabBankViewProps {
   dataset: CourseDataset;
@@ -14,7 +13,7 @@ export const VocabBankView: React.FC<VocabBankViewProps> = ({
   state,
   onToggleVocab,
 }) => {
-  const [selectedCat, setSelectedCat] = React.useState<number>(0); // 0 = all
+  const [selectedCat, setSelectedCat] = React.useState<number>(0);
   const [maskMode, setMaskMode] = React.useState<'both' | 'hide-en' | 'hide-zh'>('both');
   const [search, setSearch] = React.useState('');
   const [revealedCards, setRevealedCards] = React.useState<Record<string, boolean>>({});
@@ -158,22 +157,7 @@ export const VocabBankView: React.FC<VocabBankViewProps> = ({
                           <span className={`expr-en ${hideEn ? 'vocab-masked' : ''}`}>
                             {item.en}
                           </span>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                            {isSpeechSupported() && (
-                              <button
-                                type="button"
-                                style={{ border: 'none', background: 'none', color: 'var(--ink-muted)', padding: 2 }}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  speakText(item.en, { rate: state.speechRate });
-                                }}
-                                title="朗读发音"
-                              >
-                                <Volume2 size={14} />
-                              </button>
-                            )}
-                            {mastered && <Check size={15} color="var(--ok)" />}
-                          </div>
+                          {mastered && <Check size={15} color="var(--ok)" style={{ flexShrink: 0 }} />}
                         </div>
                         <span className={`expr-zh ${hideZh ? 'vocab-masked' : ''}`}>
                           {item.zh}

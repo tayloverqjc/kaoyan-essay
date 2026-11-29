@@ -1843,3 +1843,372 @@ button {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ==================== Option A Upgrades: Chunking, Sentence Mask, Spelling Trap, A4 Print ==================== */
+.btn-subtle.btn-toggle-on {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.essay-prose .sent-span:hover {
+  background-color: var(--surface-subtle);
+}
+
+.sent-masked-pill {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--accent-ink);
+  background-color: var(--accent-soft);
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  margin: 3px 2px;
+  vertical-align: baseline;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.sent-masked-pill:hover {
+  background-color: var(--surface-subtle);
+}
+
+.chunk-slash {
+  display: inline-block;
+  margin: 0 5px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  color: var(--accent);
+  opacity: 0.48;
+  user-select: none;
+}
+
+.trap-word-mark {
+  border-bottom: 2px dotted var(--warn);
+  background-color: var(--warn-soft);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.trap-drawer {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.trap-drawer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.trap-word-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trap-word-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  padding: 5px 10px;
+  font-size: var(--text-sm);
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+
+.trap-word-btn:hover {
+  border-color: var(--warn);
+}
+
+.trap-word-btn.done {
+  opacity: 0.52;
+  text-decoration: line-through;
+  background-color: var(--ok-soft);
+  border-color: transparent;
+}
+
+.trap-word-syllables {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.trap-word-zh {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+/* ==================== A4 Print Worksheet Modal & @media print ==================== */
+.print-modal-backdrop {
+  align-items: stretch;
+  padding: 24px;
+}
+
+.print-modal-container {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: calc(100vh - 48px);
+}
+
+.print-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.print-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.a4-preview-scroll {
+  overflow-y: auto;
+  padding: 24px;
+  flex: 1;
+}
+
+.a4-sheet {
+  background-color: #FFFFFF;
+  color: #111827;
+  max-width: 794px;
+  margin: 0 auto;
+  padding: 36px 44px;
+  border: 1px solid #D1D5DB;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.a4-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid #111827;
+  margin-bottom: 18px;
+}
+
+.a4-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.a4-meta {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: #4B5563;
+}
+
+.a4-score-box {
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.a4-section {
+  margin-bottom: 18px;
+}
+
+.a4-h2 {
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.a4-outline {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #374151;
+  padding: 8px 12px;
+  background-color: #F9FAFB;
+  border-left: 3px solid #111827;
+}
+
+.a4-doc-center {
+  text-align: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  margin: 6px 0;
+}
+
+.a4-doc-right {
+  text-align: right;
+  font-family: var(--font-serif);
+  margin: 4px 0;
+}
+
+.a4-prose {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 2.25;
+  margin: 10px 0;
+  color: #111827;
+}
+
+.a4-indent {
+  text-indent: 2em;
+}
+
+.a4-blank {
+  display: inline-block;
+  border-bottom: 1.5px solid #111827;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  color: #6B7280;
+  margin: 0 4px;
+  line-height: 1.3;
+  vertical-align: baseline;
+  text-indent: 0;
+}
+
+.a4-zh-line {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #374151;
+  margin: 6px 0;
+}
+
+.a4-blind-para {
+  margin-bottom: 16px;
+}
+
+.a4-writing-lines {
+  margin-top: 8px;
+}
+
+.a4-line-rule {
+  height: 30px;
+  border-bottom: 1px solid #9CA3AF;
+}
+
+.a4-trap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 14px;
+  font-size: 0.8125rem;
+  color: #374151;
+}
+
+.a4-trap-item strong {
+  font-family: var(--font-serif);
+  color: #111827;
+}
+
+.a4-answer-key {
+  padding-top: 14px;
+  border-top: 1.5px dashed #9CA3AF;
+}
+
+.a4-answer-para {
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: #1F2937;
+  margin: 6px 0;
+}
+
+@media (max-width: 760px) {
+  .print-modal-backdrop {
+    padding: 8px;
+  }
+
+  .a4-preview-scroll {
+    padding: 12px;
+  }
+
+  .a4-sheet {
+    padding: 20px 16px;
+  }
+
+  .a4-trap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+  }
+
+  .top-nav,
+  .mobile-nav-bar,
+  .essay-sidebar,
+  .mobile-essay-select,
+  .study-sheet,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+
+  .print-modal-backdrop {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .print-modal-container {
+    max-width: none !important;
+    max-height: none !important;
+    border: none !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  .a4-preview-scroll {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .a4-sheet {
+    max-width: none !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

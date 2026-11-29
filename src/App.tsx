@@ -218,8 +218,14 @@ export default function App() {
             onToggleStep={handleToggleStep}
             onRecordScore={handleRecordScore}
             onToggleWeak={handleToggleWeak}
-            onChangeSpeechRate={(rate) =>
-              setState((prev) => ({ ...prev, speechRate: rate }))
+            onToggleSpelledWord={(word) =>
+              setState((prev) => ({
+                ...prev,
+                spelledWords: {
+                  ...prev.spelledWords,
+                  [word]: !prev.spelledWords[word],
+                },
+              }))
             }
           />
         )}

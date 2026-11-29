@@ -18,7 +18,7 @@ export function getDefaultState(): UserState {
     vocabMastered: {},
     weakSentences: [],
     theme: prefersDark ? 'dark' : 'light',
-    speechRate: 0.95,
+    spelledWords: {},
   };
 }
 
@@ -34,6 +34,7 @@ export function loadUserState(): UserState {
       funcProgress: parsed.funcProgress || {},
       vocabMastered: parsed.vocabMastered || {},
       weakSentences: Array.isArray(parsed.weakSentences) ? parsed.weakSentences : [],
+      spelledWords: parsed.spelledWords || {},
     };
   } catch {
     return getDefaultState();

@@ -190,5 +190,5 @@ export interface UserState {
   vocabMastered: Record<string, boolean>;
   weakSentences: WeakSentence[];
   theme: 'light' | 'dark';
-  speechRate: number;
+  spelledWords: Record<string, boolean>;
 }

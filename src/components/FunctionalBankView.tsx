@@ -7,11 +7,9 @@ import {
   Plus,
   Sparkles,
   Trash2,
-  Volume2,
 } from 'lucide-react';
 import { CourseDataset, MasteryLevel, UserState } from '../types';
 import { parseBoldSegments, stripBold } from '../utils/textParser';
-import { isSpeechSupported, speakText } from '../utils/speech';
 
 interface FunctionalBankViewProps {
   dataset: CourseDataset;
@@ -260,16 +258,6 @@ export const FunctionalBankView: React.FC<FunctionalBankViewProps> = ({
                     )}
 
                     <div className="func-sent-controls">
-                      {isSpeechSupported() && (
-                        <button
-                          type="button"
-                          className="text-link-btn"
-                          onClick={() => speakText(sent.en, { rate: state.speechRate })}
-                        >
-                          <Volume2 size={14} />
-                          听发音
-                        </button>
-                      )}
                       <button
                         type="button"
                         className="text-link-btn"
@@ -381,18 +369,6 @@ export const FunctionalBankView: React.FC<FunctionalBankViewProps> = ({
               <Copy size={15} />
               {copied ? '已复制到剪贴板' : '复制我的模板'}
             </button>
-            {activeSlots.length > 0 && isSpeechSupported() && (
-              <button
-                type="button"
-                className="btn-subtle"
-                onClick={() =>
-                  speakText(activeSlots.map((s) => s.en).join(' '), { rate: state.speechRate })
-                }
-              >
-                <Volume2 size={15} />
-                朗读
-              </button>
-            )}
             {activeSlots.length > 0 && (
               <button
                 type="button"

@@ -1,8 +1,7 @@
 import React from 'react';
-import { Pause, Play, RotateCcw, Shuffle, Trash2, Volume2 } from 'lucide-react';
+import { Pause, Play, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
 import { CourseDataset, EssayItem, UserState } from '../types';
 import { DictationResult, gradeDictation, parseBoldSegments, stripBold } from '../utils/textParser';
-import { isSpeechSupported, speakText } from '../utils/speech';
 import { PromptVisual } from './PromptVisual';
 
 interface ExamSimViewProps {
@@ -301,16 +300,6 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                     <div className="para-header">
                       <span className="para-label">{item.sourceLabel}</span>
                       <div className="para-actions">
-                        {isSpeechSupported() && (
-                          <button
-                            type="button"
-                            className="text-link-btn"
-                            onClick={() => speakText(item.en, { rate: state.speechRate })}
-                          >
-                            <Volume2 size={14} />
-                            听发音
-                          </button>
-                        )}
                         <button
                           type="button"
                           className="text-link-btn"

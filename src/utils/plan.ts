@@ -129,7 +129,7 @@ export const SPRINT_20_DAYS: SprintDayPlan[] = [
     recommendedMode: 'cloze',
     essayIds: ['small-05', 'small-06', 'small-07', 'small-08'],
     reviewEssayIds: ['small-01', 'small-03'],
-    extraTasks: ['听读磨耳朵：把不顺口的句子单句循环跟读 3 遍'],
+    extraTasks: ['开启“意群断句”与“单句点击遮盖”，把不顺口的句子反复脱稿过 3 遍'],
     estimatedMinutes: 55,
   },
   {
