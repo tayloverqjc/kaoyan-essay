@@ -171,6 +171,7 @@ export interface EssayProgressRecord {
   nextReview?: string;
   completedSteps: number[]; // [1, 2, 3] matching 石雷鹏三步法
   bestDictationScore?: number;
+  updatedAt?: number;
 }
 
 export interface WeakSentence {
@@ -179,16 +180,34 @@ export interface WeakSentence {
   en: string;
   zh: string;
   addedAt: string;
+  updatedAt?: number;
 }
 
 export interface UserState {
   examDate: string; // YYYY-MM-DD
   currentDay: number; // 1..20
   completedDays: number[];
+  completedDaysMeta?: Record<number, { done: boolean; t: number }>;
   essayProgress: Record<string, EssayProgressRecord>;
   funcProgress: Record<string, MasteryLevel>;
+  funcUpdatedAt?: Record<string, number>;
   vocabMastered: Record<string, boolean>;
+  vocabUpdatedAt?: Record<string, number>;
   weakSentences: WeakSentence[];
+  weakDeletedAt?: Record<string, number>;
   theme: 'light' | 'dark';
   spelledWords: Record<string, boolean>;
+  spelledUpdatedAt?: Record<string, number>;
+  updatedAt?: number;
 }
+
+export interface SyncConfig {
+  enabled: boolean;
+  token: string;
+  gistId: string;
+  login: string;
+  lastSyncAt: number;
+  dirty: boolean;
+}
+
+export type SyncRuntimeStatus = 'idle' | 'syncing' | 'synced' | 'dirty' | 'error';
