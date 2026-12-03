@@ -1,7 +1,8 @@
 import React from 'react';
-import { Pause, Play, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
+import { CheckCircle2, Pause, Play, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
 import { CourseDataset, EssayItem, UserState } from '../types';
 import { DictationResult, gradeDictation, parseBoldSegments, stripBold } from '../utils/textParser';
+import { REAL_PAST_EXAMS, RealExamPrompt } from '../data/boosterPack';
 import { PromptVisual } from './PromptVisual';
 
 interface ExamSimViewProps {
@@ -11,25 +12,43 @@ interface ExamSimViewProps {
   onRemoveWeak: (id: string) => void;
 }
 
+const SKELETON_PATTERNS = [
+  { label: '图表/表格引入', re: /\b(illustrat|table|chart|graph|clearly)\b/i },
+  { label: '趋势/占比精准词', re: /\b(ranks first|tops the list|stands at|followed by|doubled|percentage points|fluctuated|steadily|sharply|respectively)\b/i },
+  { label: '联系主旨过渡', re: /\b(associated with|reflect|phenomenon|what resulted in)\b/i },
+  { label: '双原因/递进衔接', re: /\b(for one thing|for another|to begin with|in addition|meanwhile|moreover|compared with)\b/i },
+  { label: '高分建议/总结句', re: /\b(to my understanding|supposed to|advisable for|looking forward to|for the purpose of)\b/i },
+];
+
 export const ExamSimView: React.FC<ExamSimViewProps> = ({
   dataset,
   state,
   onRecordScore,
   onRemoveWeak,
 }) => {
-  const [subTab, setSubTab] = React.useState<'sim' | 'weak'>('sim');
+  const [subTab, setSubTab] = React.useState<'sim' | 'real' | 'weak'>('sim');
   const [essayId, setEssayId] = React.useState<string>(dataset.essays[0]?.id || 'small-01');
+  const [realId, setRealId] = React.useState<string>(REAL_PAST_EXAMS[0].id);
+
+  // Shared writing & timer states
   const [draft, setDraft] = React.useState('');
   const [showOutlineHint, setShowOutlineHint] = React.useState(false);
   const [showRef, setShowRef] = React.useState(false);
   const [result, setResult] = React.useState<DictationResult | null>(null);
+  const [realChecked, setRealChecked] = React.useState(false);
 
-  // Timer state
   const selectedEssay: EssayItem = React.useMemo(
     () => dataset.essays.find((e) => e.id === essayId) || dataset.essays[0],
     [dataset.essays, essayId]
   );
-  const defaultSeconds = selectedEssay.category === 'small' ? 15 * 60 : 25 * 60;
+
+  const selectedReal: RealExamPrompt = React.useMemo(
+    () => REAL_PAST_EXAMS.find((r) => r.id === realId) || REAL_PAST_EXAMS[0],
+    [realId]
+  );
+
+  const activeCategory = subTab === 'real' ? selectedReal.category : selectedEssay.category;
+  const defaultSeconds = activeCategory === 'small' ? 15 * 60 : 25 * 60;
   const [secondsLeft, setSecondsLeft] = React.useState(defaultSeconds);
   const [running, setRunning] = React.useState(false);
 
@@ -39,13 +58,14 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
   const [weakRevealed, setWeakRevealed] = React.useState<Record<string, boolean>>({});
 
   React.useEffect(() => {
-    setSecondsLeft(selectedEssay.category === 'small' ? 15 * 60 : 25 * 60);
+    setSecondsLeft(activeCategory === 'small' ? 15 * 60 : 25 * 60);
     setRunning(false);
     setDraft('');
     setResult(null);
+    setRealChecked(false);
     setShowRef(false);
     setShowOutlineHint(false);
-  }, [selectedEssay.id, selectedEssay.category]);
+  }, [subTab, essayId, realId, activeCategory]);
 
   React.useEffect(() => {
     if (!running) return;
@@ -60,16 +80,26 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     return matches ? matches.length : 0;
   }, [draft]);
 
+  const realSkeletonHits = React.useMemo(() => {
+    return SKELETON_PATTERNS.map((p) => ({
+      label: p.label,
+      hit: p.re.test(draft),
+    }));
+  }, [draft]);
+
   const formatClock = (sec: number) => {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
-  const handleRandomPick = (cat?: 'small' | 'big') => {
-    const pool = cat ? dataset.essays.filter((e) => e.category === cat) : dataset.essays;
-    if (!pool.length) return;
-    const next = pool[Math.floor(Math.random() * pool.length)];
+  const handleRandomPick = () => {
+    if (subTab === 'real') {
+      const next = REAL_PAST_EXAMS[Math.floor(Math.random() * REAL_PAST_EXAMS.length)];
+      setRealId(next.id);
+      return;
+    }
+    const next = dataset.essays[Math.floor(Math.random() * dataset.essays.length)];
     setEssayId(next.id);
   };
 
@@ -86,9 +116,9 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     <div>
       <header className="page-header">
         <div>
-          <h1 className="page-title">考场限时仿真默写与错句急救本</h1>
+          <h1 className="page-title">考场限时仿真默写与近 5 年真题实战</h1>
           <p className="page-subtitle">
-            在真实倒计时下不看范文手打一遍，系统自动核查你的功能句骨架还原度与逐词拼写。
+            既可默写石雷鹏 21 篇检验拼写，也可直接切换「近 5 年真题实战」用石雷鹏功能句套写 2022–2026 真实考题。
           </p>
         </div>
 
@@ -100,7 +130,16 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
             className={`segmented-item ${subTab === 'sim' ? 'active' : ''}`}
             onClick={() => setSubTab('sim')}
           >
-            限时仿真默写
+            21篇默写
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'real'}
+            className={`segmented-item ${subTab === 'real' ? 'active' : ''}`}
+            onClick={() => setSubTab('real')}
+          >
+            近5年真题（{REAL_PAST_EXAMS.length}）
           </button>
           <button
             type="button"
@@ -109,12 +148,12 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
             className={`segmented-item ${subTab === 'weak' ? 'active' : ''}`}
             onClick={() => setSubTab('weak')}
           >
-            错句急救本（{state.weakSentences.length}）
+            错句本（{state.weakSentences.length}）
           </button>
         </div>
       </header>
 
-      {subTab === 'sim' ? (
+      {subTab === 'sim' && (
         <div className="exam-grid">
           <section className="sheet">
             <div className="exam-timer-bar">
@@ -124,7 +163,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                   className="btn-subtle"
                   value={essayId}
                   onChange={(e) => setEssayId(e.target.value)}
-                  style={{ maxWidth: 320 }}
+                  style={{ maxWidth: '100%', width: 'min(320px, 100%)' }}
                 >
                   {dataset.essays.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -137,7 +176,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                     </option>
                   ))}
                 </select>
-                <button type="button" className="btn-subtle" onClick={() => handleRandomPick()}>
+                <button type="button" className="btn-subtle" onClick={handleRandomPick}>
                   <Shuffle size={14} />
                   随机抽题
                 </button>
@@ -280,7 +319,181 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
             )}
           </aside>
         </div>
-      ) : (
+      )}
+
+      {subTab === 'real' && (
+        <div className="exam-grid">
+          <section className="sheet">
+            <div className="exam-timer-bar">
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                <select
+                  aria-label="选择历年真实考研真题"
+                  className="btn-subtle"
+                  value={realId}
+                  onChange={(e) => setRealId(e.target.value)}
+                  style={{ maxWidth: '100%', width: 'min(360px, 100%)' }}
+                >
+                  {REAL_PAST_EXAMS.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.examLabel} · {item.title}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="btn-subtle" onClick={handleRandomPick}>
+                  <Shuffle size={14} />
+                  随机抽真题
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span
+                  className="timer-readout tabular-nums"
+                  style={{ color: secondsLeft < 180 ? 'var(--err)' : 'var(--ink)' }}
+                >
+                  {formatClock(secondsLeft)}
+                </span>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => setRunning((r) => !r)}
+                  title={running ? '暂停计时' : '开始计时'}
+                >
+                  {running ? <Pause size={16} /> : <Play size={16} />}
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => {
+                    setRunning(false);
+                    setSecondsLeft(defaultSeconds);
+                  }}
+                  title="重置计时"
+                >
+                  <RotateCcw size={15} />
+                </button>
+              </div>
+            </div>
+
+            <p className="mission-meta" style={{ marginBottom: 8 }}>
+              {selectedReal.examLabel} · {selectedReal.subtype}
+            </p>
+            <p className="directions-text">{selectedReal.directions}</p>
+            <PromptVisual material={selectedReal.promptMaterial} essayId={selectedReal.id} />
+
+            <textarea
+              className="exam-textarea"
+              placeholder="用你背熟的石雷鹏功能句直接套写这道真实考题（输入即自动开始计时）..."
+              value={draft}
+              onChange={(e) => {
+                if (!running && e.target.value.length > 0 && !realChecked) setRunning(true);
+                setDraft(e.target.value);
+              }}
+              spellCheck={false}
+            />
+
+            <div className="exam-footer-row">
+              <span className="mission-meta tabular-nums" style={{ margin: 0 }}>
+                当前已写 {wordCount} 词 · 目标 {selectedReal.category === 'small' ? '100–130' : '150–200'} 词
+              </span>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button type="button" className="btn-subtle" onClick={() => setShowRef((v) => !v)}>
+                  {showRef ? '隐藏套写示范' : '查看石雷鹏套写路线'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  disabled={!draft.trim()}
+                  onClick={() => {
+                    setRunning(false);
+                    setRealChecked(true);
+                    setShowRef(true);
+                  }}
+                >
+                  完成并核查骨架命中
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <aside className="sheet">
+            <h2 className="sheet-section-title">本题安全词袋与防踩雷锦囊</h2>
+            <p
+              style={{
+                margin: '0 0 14px',
+                padding: '10px 12px',
+                backgroundColor: 'var(--warn-soft)',
+                color: 'var(--ink)',
+                borderRadius: 'var(--radius-sm)',
+                fontSize: 'var(--text-sm)',
+                lineHeight: 1.6,
+              }}
+            >
+              {selectedReal.antiPitfallTip}
+            </p>
+
+            <h3 style={{ margin: '0 0 8px', fontSize: 'var(--text-sm)', color: 'var(--ink-muted)' }}>
+              本题零踩雷核心词伙（写作时可直接选用）
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 18 }}>
+              {selectedReal.safeVocab.map((v) => (
+                <div key={v.en} className="vocab-preview-item" style={{ borderBottomStyle: 'solid' }}>
+                  <span className="vocab-term">{v.en}</span>
+                  <span className="vocab-meaning">{v.zh}</span>
+                </div>
+              ))}
+            </div>
+
+            {realChecked && (
+              <div style={{ marginBottom: 18, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+                <h3 style={{ margin: '0 0 10px', fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
+                  你的草稿功能句骨架自检（命中 {realSkeletonHits.filter((h) => h.hit).length}/{realSkeletonHits.length} 项）
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {realSkeletonHits.map((item) => (
+                    <div
+                      key={item.label}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        fontSize: 'var(--text-sm)',
+                        color: item.hit ? 'var(--ok)' : 'var(--ink-muted)',
+                      }}
+                    >
+                      <CheckCircle2 size={15} />
+                      <span>
+                        {item.label}：{item.hit ? '已包含典型功能表达' : '建议补充衔接/功能句型'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {showRef && (
+              <div style={{ paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+                <h3 style={{ margin: '0 0 10px', fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
+                  石雷鹏骨架套写思路示范
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {selectedReal.shileipengRoute.map((r) => (
+                    <div key={r.section}>
+                      <div style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--ink)', marginBottom: 4 }}>
+                        {r.section}
+                      </div>
+                      <p className="essay-prose" style={{ fontSize: 'var(--text-sm)', lineHeight: 1.7 }}>
+                        {r.blueprint}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
+
+      {subTab === 'weak' && (
         <section className="sheet">
           {state.weakSentences.length === 0 ? (
             <div style={{ padding: '24px 0', textAlign: 'center' }}>

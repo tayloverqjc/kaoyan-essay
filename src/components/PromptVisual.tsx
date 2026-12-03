@@ -369,7 +369,9 @@ export const PromptVisual: React.FC<PromptVisualProps> = ({ material, essayId })
                 <span className="prompt-visual-title">{singleSeries.name}</span>
                 {singleSeries.unit && <span className="prompt-visual-unit">{singleSeries.unit}</span>}
               </div>
-              {singleSeries.chartType === 'line_chart' ? (
+              {singleSeries.chartType === 'pie_chart' ? (
+                <PieChartSvg series={[singleSeries]} />
+              ) : singleSeries.chartType === 'line_chart' ? (
                 <LineChartSvg series={[singleSeries]} unit={singleSeries.unit} />
               ) : (
                 <BarChartSvg series={[singleSeries]} unit={singleSeries.unit} />

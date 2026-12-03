@@ -1106,6 +1106,11 @@ button {
   gap: 12px;
 }
 
+.exam-timer-bar > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
 .memory-toolbar > *,
 .mastery-bar > * {
   max-width: 100%;

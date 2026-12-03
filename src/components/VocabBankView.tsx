@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check } from 'lucide-react';
 import { CourseDataset, UserState } from '../types';
+import { BOOSTER_VOCAB_CATEGORIES } from '../data/boosterPack';
 
 interface VocabBankViewProps {
   dataset: CourseDataset;
@@ -18,9 +19,14 @@ export const VocabBankView: React.FC<VocabBankViewProps> = ({
   const [search, setSearch] = React.useState('');
   const [revealedCards, setRevealedCards] = React.useState<Record<string, boolean>>({});
 
+  const allCategories = React.useMemo(
+    () => [...dataset.vocabCategories, ...BOOSTER_VOCAB_CATEGORIES],
+    [dataset.vocabCategories]
+  );
+
   const visibleCategories = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    return dataset.vocabCategories
+    return allCategories
       .filter((c) => selectedCat === 0 || c.number === selectedCat)
       .map((cat) => ({
         ...cat,
@@ -38,9 +44,9 @@ export const VocabBankView: React.FC<VocabBankViewProps> = ({
           .filter((sub) => sub.items.length > 0),
       }))
       .filter((cat) => cat.subgroups.length > 0);
-  }, [dataset.vocabCategories, selectedCat, search]);
+  }, [allCategories, selectedCat, search]);
 
-  const totalCount = dataset.vocabCategories.reduce(
+  const totalCount = allCategories.reduce(
     (acc, c) => acc + c.subgroups.reduce((s, g) => s + g.items.length, 0),
     0
   );
@@ -50,9 +56,9 @@ export const VocabBankView: React.FC<VocabBankViewProps> = ({
     <div>
       <header className="page-header">
         <div>
-          <h1 className="page-title">第四章 · 写作高频词汇与词伙替换库</h1>
+          <h1 className="page-title">写作高频词伙库与考场安全词补丁</h1>
           <p className="page-subtitle">
-            按考场 7 大高频话题归类整理。切换“遮英文自测”做碎片时间闪卡抽背，避免全篇用词千篇一律。
+            完整收录石雷鹏原书 7 大主题词伙，并融合经语法审校的“动态倍数精度表达”与“近三年热点安全词及上位词兜底表”。
           </p>
         </div>
         <span className="mission-meta tabular-nums" style={{ margin: 0, fontWeight: 600 }}>
@@ -92,8 +98,8 @@ export const VocabBankView: React.FC<VocabBankViewProps> = ({
             value={selectedCat}
             onChange={(e) => setSelectedCat(Number(e.target.value))}
           >
-            <option value={0}>全部 7 大主题</option>
-            {dataset.vocabCategories.map((c) => (
+            <option value={0}>全部 9 大主题（含 2 组精华补丁）</option>
+            {allCategories.map((c) => (
               <option key={c.number} value={c.number}>
                 0{c.number} {c.title}
               </option>

@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, CheckCircle2, Flame, ShieldAlert } from 'lucide-react';
 import { CourseDataset, MemoryMode, NavTab, UserState } from '../types';
 import { SPRINT_20_DAYS, getDaysUntilExam } from '../utils/plan';
+import { BOOSTER_VOCAB_CATEGORIES } from '../data/boosterPack';
 
 interface SprintViewProps {
   dataset: CourseDataset;
@@ -76,7 +77,7 @@ export const SprintView: React.FC<SprintViewProps> = ({
     dataset.functionalBank.big.reduce((a, g) => a + g.sentences.length, 0);
   const masteredFuncCount = Object.values(state.funcProgress).filter((v) => v === 'mastered').length;
 
-  const totalVocabCount = dataset.vocabCategories.reduce(
+  const totalVocabCount = [...dataset.vocabCategories, ...BOOSTER_VOCAB_CATEGORIES].reduce(
     (acc, c) => acc + c.subgroups.reduce((s, g) => s + g.items.length, 0),
     0
   );
