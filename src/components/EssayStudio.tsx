@@ -404,23 +404,39 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
               <span style={{ color: 'var(--ink-secondary)' }}>
                 全段还原度：{result.accuracy}%（{result.correctCount}/{result.totalExpected} 词）
               </span>
+              {result.synonymCount > 0 && (
+                <span style={{ color: 'var(--accent)', fontWeight: 500 }}>
+                  含 {result.synonymCount} 处等价同义替换（已计满分）
+                </span>
+              )}
             </div>
+            {result.usedContraction && essay.category !== 'small' && (
+              <p className="mission-meta" style={{ margin: '0 0 8px' }}>
+                已自动识别标准缩写（如 I&apos;m = I am）并计满分；考场写大作文议论文时建议尽量展开为完整形式更显正式。
+              </p>
+            )}
             <div className="diff-tokens">
               {result.tokens.map((tok, ti) => (
                 <span
                   key={ti}
                   className={`diff-tok ${tok.status}`}
                   title={
-                    tok.status === 'close'
+                    tok.status === 'synonym'
+                      ? `等价同义替换（满分），原文为：${tok.expected}`
+                      : tok.status === 'close'
                       ? `拼写接近，应为：${tok.expected}`
                       : tok.status === 'missing'
                       ? '遗漏词'
                       : tok.status === 'extra'
-                      ? '多余词'
+                      ? '补充词（原文未出现，不扣骨架分）'
                       : '准确'
                   }
                 >
-                  {tok.status === 'close' ? `${tok.word}→${tok.expected}` : tok.word}
+                  {tok.status === 'synonym'
+                    ? `${tok.word}≈${tok.expected}`
+                    : tok.status === 'close'
+                    ? `${tok.word}→${tok.expected}`
+                    : tok.word}
                 </span>
               ))}
             </div>

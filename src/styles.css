@@ -1374,6 +1374,13 @@ button {
   color: var(--ok);
 }
 
+.diff-tok.synonym {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  padding: 0 5px;
+  border-radius: 3px;
+}
+
 .diff-tok.close {
   color: var(--warn);
   background-color: var(--warn-soft);

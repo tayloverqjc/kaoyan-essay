@@ -19,7 +19,7 @@ export interface AlignedSentence {
 
 export interface DiffToken {
   word: string;
-  status: 'correct' | 'close' | 'missing' | 'extra';
+  status: 'correct' | 'synonym' | 'close' | 'missing' | 'extra';
   expected?: string;
   isFunctional?: boolean;
 }
@@ -28,6 +28,8 @@ export interface DictationResult {
   accuracy: number;
   functionalAccuracy: number;
   correctCount: number;
+  synonymCount: number;
+  usedContraction: boolean;
   totalExpected: number;
   tokens: DiffToken[];
 }
@@ -406,6 +408,164 @@ function normalizeWord(w: string): string {
     .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
 }
 
+const CONTRACTIONS: Record<string, string[]> = {
+  "i'm": ['i', 'am'],
+  "you're": ['you', 'are'],
+  "we're": ['we', 'are'],
+  "they're": ['they', 'are'],
+  "it's": ['it', 'is'],
+  "that's": ['that', 'is'],
+  "there's": ['there', 'is'],
+  "here's": ['here', 'is'],
+  "what's": ['what', 'is'],
+  "who's": ['who', 'is'],
+  "he's": ['he', 'is'],
+  "she's": ['she', 'is'],
+  "i've": ['i', 'have'],
+  "you've": ['you', 'have'],
+  "we've": ['we', 'have'],
+  "they've": ['they', 'have'],
+  "i'll": ['i', 'will'],
+  "you'll": ['you', 'will'],
+  "we'll": ['we', 'will'],
+  "they'll": ['they', 'will'],
+  "it'll": ['it', 'will'],
+  "i'd": ['i', 'would'],
+  "you'd": ['you', 'would'],
+  "we'd": ['we', 'would'],
+  "they'd": ['they', 'would'],
+  "don't": ['do', 'not'],
+  "doesn't": ['does', 'not'],
+  "didn't": ['did', 'not'],
+  "can't": ['can', 'not'],
+  cannot: ['can', 'not'],
+  "won't": ['will', 'not'],
+  "isn't": ['is', 'not'],
+  "aren't": ['are', 'not'],
+  "wasn't": ['was', 'not'],
+  "weren't": ['were', 'not'],
+  "haven't": ['have', 'not'],
+  "hasn't": ['has', 'not'],
+  "hadn't": ['had', 'not'],
+  "wouldn't": ['would', 'not'],
+  "couldn't": ['could', 'not'],
+  "shouldn't": ['should', 'not'],
+  "mustn't": ['must', 'not'],
+  "let's": ['let', 'us'],
+};
+
+const UK_TO_US: Record<string, string> = {
+  favour: 'favor',
+  favourable: 'favorable',
+  colour: 'color',
+  colourful: 'colorful',
+  organise: 'organize',
+  organised: 'organized',
+  realise: 'realize',
+  realised: 'realized',
+  characterise: 'characterize',
+  characterised: 'characterized',
+  apologise: 'apologize',
+  centre: 'center',
+  programme: 'program',
+  behaviour: 'behavior',
+  labour: 'labor',
+  neighbour: 'neighbor',
+  practise: 'practice',
+  maths: 'math',
+  travelling: 'traveling',
+  travelled: 'traveled',
+  'e-mail': 'email',
+};
+
+/** 考研英二高频等价同义词簇（源自石雷鹏第三章功能句与第四章替换表达） */
+const SYNONYM_CLUSTERS: string[][] = [
+  ['very', 'quite', 'so', 'really', 'deeply', 'greatly', 'truly', 'extremely'],
+  ['pleased', 'glad', 'happy', 'delighted', 'thrilled', 'excited'],
+  ['great', 'wonderful', 'nice', 'good', 'fantastic', 'excellent'],
+  ['illustrating', 'showing', 'displaying', 'demonstrating', 'depicting', 'revealing', 'reflecting', 'presenting'],
+  ['illustrates', 'shows', 'displays', 'demonstrates', 'depicts', 'reveals', 'reflects', 'presents'],
+  ['illustrate', 'show', 'display', 'demonstrate', 'depict', 'reveal', 'reflect', 'present'],
+  ['increased', 'rose', 'grew', 'ascended', 'climbed', 'soared', 'surged'],
+  ['increase', 'rise', 'growth', 'surge', 'boom'],
+  ['decreased', 'declined', 'dropped', 'fell', 'descended', 'shrank'],
+  ['decrease', 'decline', 'drop', 'fall'],
+  ['sharply', 'remarkably', 'significantly', 'dramatically', 'strikingly', 'markedly', 'rapidly'],
+  ['steadily', 'gradually', 'constantly', 'continuously'],
+  ['promote', 'improve', 'enhance', 'boost', 'elevate', 'foster', 'strengthen', 'raise'],
+  ['promoting', 'improving', 'enhancing', 'boosting', 'fostering', 'strengthening'],
+  ['meanwhile', 'moreover', 'besides', 'furthermore', 'additionally'],
+  ['thus', 'therefore', 'hence', 'consequently'],
+  ['apparently', 'obviously', 'evidently', 'clearly', 'undoubtedly'],
+  ['advisable', 'wise', 'sensible', 'recommended'],
+  ['important', 'crucial', 'vital', 'essential', 'significant', 'indispensable', 'key'],
+  ['remarkable', 'striking', 'notable', 'noteworthy', 'impressive', 'noticeable'],
+  ['huge', 'enormous', 'tremendous', 'vast', 'massive', 'immense'],
+  ['various', 'diverse', 'numerous', 'multiple'],
+  ['beneficial', 'helpful', 'favorable', 'positive', 'useful'],
+  ['harmful', 'detrimental', 'negative', 'damaging'],
+  ['chart', 'graph', 'diagram'],
+  ['people', 'individuals', 'citizens', 'residents'],
+  ['suggestion', 'advice', 'recommendation', 'proposal'],
+  ['suggestions', 'recommendations', 'proposals', 'tips'],
+  ['opportunity', 'chance'],
+  ['opportunities', 'chances'],
+  ['method', 'way', 'approach', 'measure', 'strategy'],
+  ['methods', 'ways', 'approaches', 'measures', 'strategies'],
+  ['reason', 'factor', 'cause'],
+  ['reasons', 'factors', 'causes'],
+  ['especially', 'particularly'],
+  ['attend', 'join', 'participate'],
+  ['purchase', 'buy'],
+  ['possess', 'have', 'own'],
+  ['choose', 'select', 'pick'],
+  ['chosen', 'selected', 'picked'],
+  ['regarding', 'concerning', 'about'],
+  ['convinced', 'sure', 'certain', 'confident'],
+  ['sincerely', 'truly', 'genuinely', 'heartfelt'],
+  ['sorry', 'apologetic', 'regretful'],
+  ['assist', 'help', 'aid'],
+  ['obtain', 'gain', 'acquire', 'get'],
+  ['approximately', 'roughly', 'nearly', 'about', 'around'],
+];
+
+const SYNONYM_MAP: Map<string, Set<string>> = (() => {
+  const map = new Map<string, Set<string>>();
+  for (const group of SYNONYM_CLUSTERS) {
+    for (const w of group) {
+      if (!map.has(w)) map.set(w, new Set());
+      for (const other of group) {
+        if (other !== w) map.get(w)!.add(other);
+      }
+    }
+  }
+  return map;
+})();
+
+function canonicalizeWord(norm: string): string {
+  return UK_TO_US[norm] || norm;
+}
+
+function areSynonyms(a: string, b: string): boolean {
+  if (a === b) return false;
+  return Boolean(SYNONYM_MAP.get(a)?.has(b));
+}
+
+function expandWordEntry(raw: string, isFunctional: boolean): { raw: string; norm: string; isFunctional: boolean; fromContraction: boolean }[] {
+  const norm = normalizeWord(raw);
+  if (!norm) return [];
+  const expanded = CONTRACTIONS[norm];
+  if (expanded) {
+    return expanded.map((part, idx) => ({
+      raw: idx === 0 && /^[A-Z]/.test(raw) ? part[0].toUpperCase() + part.slice(1) : part,
+      norm: canonicalizeWord(part),
+      isFunctional,
+      fromContraction: true,
+    }));
+  }
+  return [{ raw, norm: canonicalizeWord(norm), isFunctional, fromContraction: false }];
+}
+
 function levenshtein(a: string, b: string): number {
   const m = a.length;
   const n = b.length;
@@ -421,33 +581,45 @@ function levenshtein(a: string, b: string): number {
   return dp[m][n];
 }
 
-/** Word-level LCS dictation grader with separate tracking for functional skeleton words */
+/**
+ * Smart word-level LCS dictation grader:
+ * - Expands standard contractions symmetrically (I'm == I am, you're == you are, can't == cannot)
+ * - Normalizes US/UK spelling equivalents (favour == favor, maths == math)
+ * - Gives full credit for curated 考研 synonym equivalents (e.g. so ≈ quite, happy ≈ pleased)
+ * - Separately tracks functional skeleton accuracy
+ */
 export function gradeDictation(userInput: string, targetWithBold: string): DictationResult {
   const expectedTokens = tokenizeText(targetWithBold)
     .filter((t) => t.isWord)
-    .map((t) => ({
-      raw: t.raw,
-      norm: normalizeWord(t.raw),
-      isFunctional: t.isFunctional,
-    }))
-    .filter((t) => t.norm.length > 0);
+    .flatMap((t) => expandWordEntry(t.raw, t.isFunctional));
 
   const userWords = (userInput.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || [])
-    .map((raw) => ({ raw, norm: normalizeWord(raw) }))
-    .filter((w) => w.norm.length > 0);
+    .flatMap((raw) => expandWordEntry(raw, false));
 
+  const usedContraction = userWords.some((w) => w.fromContraction);
   const m = expectedTokens.length;
   const n = userWords.length;
 
   if (m === 0) {
-    return { accuracy: 100, functionalAccuracy: 100, correctCount: 0, totalExpected: 0, tokens: [] };
+    return {
+      accuracy: 100,
+      functionalAccuracy: 100,
+      correctCount: 0,
+      synonymCount: 0,
+      usedContraction,
+      totalExpected: 0,
+      tokens: [],
+    };
   }
 
+  // Weighted DP: exact match = 1.001, synonym match = 1.0 so exact aligns preferentially
   const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
   for (let i = m - 1; i >= 0; i--) {
     for (let j = n - 1; j >= 0; j--) {
       if (expectedTokens[i].norm === userWords[j].norm) {
-        dp[i][j] = dp[i + 1][j + 1] + 1;
+        dp[i][j] = dp[i + 1][j + 1] + 1.001;
+      } else if (areSynonyms(expectedTokens[i].norm, userWords[j].norm)) {
+        dp[i][j] = Math.max(dp[i + 1][j + 1] + 1.0, dp[i + 1][j], dp[i][j + 1]);
       } else {
         dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
       }
@@ -458,6 +630,7 @@ export function gradeDictation(userInput: string, targetWithBold: string): Dicta
   let i = 0;
   let j = 0;
   let correctCount = 0;
+  let synonymCount = 0;
   let funcTotal = 0;
   let funcCorrect = 0;
 
@@ -477,7 +650,23 @@ export function gradeDictation(userInput: string, targetWithBold: string): Dicta
       i++;
       j++;
     } else if (
-      dp[i + 1][j] === dp[i][j + 1] &&
+      areSynonyms(expectedTokens[i].norm, userWords[j].norm) &&
+      dp[i][j] <= dp[i + 1][j + 1] + 1.0005 &&
+      dp[i + 1][j + 1] + 1.0 >= Math.max(dp[i + 1][j], dp[i][j + 1]) - 0.0001
+    ) {
+      tokens.push({
+        word: userWords[j].raw,
+        expected: expectedTokens[i].raw,
+        status: 'synonym',
+        isFunctional: expectedTokens[i].isFunctional,
+      });
+      correctCount++;
+      synonymCount++;
+      if (expectedTokens[i].isFunctional) funcCorrect++;
+      i++;
+      j++;
+    } else if (
+      Math.abs(dp[i + 1][j] - dp[i][j + 1]) < 0.01 &&
       levenshtein(expectedTokens[i].norm, userWords[j].norm) <=
         (expectedTokens[i].norm.length >= 6 ? 2 : 1)
     ) {
@@ -523,13 +712,16 @@ export function gradeDictation(userInput: string, targetWithBold: string): Dicta
     j++;
   }
 
-  const accuracy = Math.round((correctCount / m) * 100);
-  const functionalAccuracy = funcTotal > 0 ? Math.round((funcCorrect / funcTotal) * 100) : accuracy;
+  const accuracy = Math.min(100, Math.round((correctCount / m) * 100));
+  const functionalAccuracy =
+    funcTotal > 0 ? Math.min(100, Math.round((funcCorrect / funcTotal) * 100)) : accuracy;
 
   return {
     accuracy,
     functionalAccuracy,
     correctCount: Math.floor(correctCount),
+    synonymCount,
+    usedContraction,
     totalExpected: m,
     tokens,
   };

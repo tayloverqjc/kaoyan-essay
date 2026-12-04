@@ -287,8 +287,22 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                     </div>
                     <div className="diff-tokens">
                       {result.tokens.map((tok, i) => (
-                        <span key={i} className={`diff-tok ${tok.status}`}>
-                          {tok.status === 'close' ? `${tok.word}→${tok.expected}` : tok.word}
+                        <span
+                          key={i}
+                          className={`diff-tok ${tok.status}`}
+                          title={
+                            tok.status === 'synonym'
+                              ? `等价同义替换（满分），原文为：${tok.expected}`
+                              : tok.status === 'close'
+                              ? `拼写接近，应为：${tok.expected}`
+                              : undefined
+                          }
+                        >
+                          {tok.status === 'synonym'
+                            ? `${tok.word}≈${tok.expected}`
+                            : tok.status === 'close'
+                            ? `${tok.word}→${tok.expected}`
+                            : tok.word}
                         </span>
                       ))}
                     </div>
@@ -571,8 +585,22 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                         </div>
                         <div className="diff-tokens">
                           {res.tokens.map((tok, ti) => (
-                            <span key={ti} className={`diff-tok ${tok.status}`}>
-                              {tok.status === 'close' ? `${tok.word}→${tok.expected}` : tok.word}
+                            <span
+                              key={ti}
+                              className={`diff-tok ${tok.status}`}
+                              title={
+                                tok.status === 'synonym'
+                                  ? `等价同义替换（满分），原文为：${tok.expected}`
+                                  : tok.status === 'close'
+                                  ? `拼写接近，应为：${tok.expected}`
+                                  : undefined
+                              }
+                            >
+                              {tok.status === 'synonym'
+                                ? `${tok.word}≈${tok.expected}`
+                                : tok.status === 'close'
+                                ? `${tok.word}→${tok.expected}`
+                                : tok.word}
                             </span>
                           ))}
                         </div>
