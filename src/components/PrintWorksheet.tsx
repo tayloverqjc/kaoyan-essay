@@ -24,7 +24,9 @@ export const PrintWorksheet: React.FC<PrintWorksheetProps> = ({
   const [includeAnswerKey, setIncludeAnswerKey] = React.useState(false);
 
   const categoryText =
-    essay.category === 'small'
+    essay.category === 'template'
+      ? `独属通用模板 ${String(essay.number).padStart(2, '0')}`
+      : essay.category === 'small'
       ? `小作文 ${String(essay.number).padStart(2, '0')}`
       : essay.category === 'big'
       ? `大作文 ${String(essay.number).padStart(2, '0')}`
@@ -105,8 +107,10 @@ export const PrintWorksheet: React.FC<PrintWorksheetProps> = ({
                   {categoryText} · {essay.title}
                 </h1>
                 <p className="a4-meta">
-                  石雷鹏《考研英语（二）作文冲刺背诵 20 篇》 ·{' '}
-                  {layout === 'cloze' ? '功能句挖空默写纸' : '中译英全盲默写纸'} · 约{' '}
+                  {essay.category === 'template'
+                    ? '考前 9 天独属极简通用默写模板'
+                    : '石雷鹏《考研英语（二）作文冲刺背诵 20 篇》'}{' '}
+                  · {layout === 'cloze' ? '功能句挖空默写纸' : '中译英全盲默写纸'} · 约{' '}
                   {essay.essay.wordCount || 150} 词
                 </p>
               </div>

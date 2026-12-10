@@ -1,4 +1,4 @@
-export type EssayCategory = 'small' | 'big' | 'appendix';
+export type EssayCategory = 'template' | 'small' | 'big' | 'appendix';
 
 export type PromptMaterialType =
   | 'none'

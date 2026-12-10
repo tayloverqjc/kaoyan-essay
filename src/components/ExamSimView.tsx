@@ -13,11 +13,11 @@ interface ExamSimViewProps {
 }
 
 const SKELETON_PATTERNS = [
-  { label: '图表/表格引入', re: /\b(illustrat|table|chart|graph|clearly)\b/i },
-  { label: '趋势/占比精准词', re: /\b(ranks first|tops the list|stands at|followed by|doubled|percentage points|fluctuated|steadily|sharply|respectively)\b/i },
-  { label: '联系主旨过渡', re: /\b(associated with|reflect|phenomenon|what resulted in)\b/i },
-  { label: '双原因/递进衔接', re: /\b(for one thing|for another|to begin with|in addition|meanwhile|moreover|compared with)\b/i },
-  { label: '高分建议/总结句', re: /\b(to my understanding|supposed to|advisable for|looking forward to|for the purpose of)\b/i },
+  { label: '图表/表格/材料引入', re: /\b(given is|given are|illustrat|table|chart|graph|excerpt|clearly)\b/i },
+  { label: '趋势/占比精准表达', re: /\b(ranks first|tops the list|stands? at|followed (?:closely )?by|doubled|percentage points|fluctuated|steadily|sharply|accelerated|respectively)\b/i },
+  { label: '联系主旨与设问过渡', re: /\b(associated with|noteworthy trend|reflects?|phenomenon|accounts for|what resulted in|compelling reasons)\b/i },
+  { label: '双引擎原因/亲历/排比', re: /\b(for one thing|for another|characterized by|compared with|a case in point|inspire|to begin with|in addition|moreover|deeply impressed)\b/i },
+  { label: '高分总结与双主体建议', re: /\b(in the final analysis|to my understanding|supposed to|advisable for|looking forward to|for the purpose of|harmonious and vibrant)\b/i },
 ];
 
 export const ExamSimView: React.FC<ExamSimViewProps> = ({
@@ -26,9 +26,10 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
   onRecordScore,
   onRemoveWeak,
 }) => {
-  const [subTab, setSubTab] = React.useState<'sim' | 'real' | 'weak'>('sim');
-  const [essayId, setEssayId] = React.useState<string>(dataset.essays[0]?.id || 'small-01');
+  const [subTab, setSubTab] = React.useState<'sim' | 'real' | 'weak'>('real');
+  const [essayId, setEssayId] = React.useState<string>(dataset.essays[0]?.id || 'tpl-big-01');
   const [realId, setRealId] = React.useState<string>(REAL_PAST_EXAMS[0].id);
+  const [showCheatSheet, setShowCheatSheet] = React.useState(false);
 
   // Shared writing & timer states
   const [draft, setDraft] = React.useState('');
@@ -47,8 +48,11 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     [realId]
   );
 
-  const activeCategory = subTab === 'real' ? selectedReal.category : selectedEssay.category;
-  const defaultSeconds = activeCategory === 'small' ? 15 * 60 : 25 * 60;
+  const activeIsSmall =
+    subTab === 'real'
+      ? selectedReal.category === 'small'
+      : selectedEssay.category === 'small' || selectedEssay.id.startsWith('tpl-small-');
+  const defaultSeconds = activeIsSmall ? 15 * 60 : 25 * 60;
   const [secondsLeft, setSecondsLeft] = React.useState(defaultSeconds);
   const [running, setRunning] = React.useState(false);
 
@@ -58,14 +62,14 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
   const [weakRevealed, setWeakRevealed] = React.useState<Record<string, boolean>>({});
 
   React.useEffect(() => {
-    setSecondsLeft(activeCategory === 'small' ? 15 * 60 : 25 * 60);
+    setSecondsLeft(activeIsSmall ? 15 * 60 : 25 * 60);
     setRunning(false);
     setDraft('');
     setResult(null);
     setRealChecked(false);
     setShowRef(false);
     setShowOutlineHint(false);
-  }, [subTab, essayId, realId, activeCategory]);
+  }, [subTab, essayId, realId, activeIsSmall]);
 
   React.useEffect(() => {
     if (!running) return;
@@ -116,9 +120,9 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     <div>
       <header className="page-header">
         <div>
-          <h1 className="page-title">考场限时仿真默写与近 5 年真题实战</h1>
+          <h1 className="page-title">真题套写实战与模板限时默写</h1>
           <p className="page-subtitle">
-            既可默写石雷鹏 21 篇检验拼写，也可直接切换「近 5 年真题实战」用石雷鹏功能句套写 2022–2026 真实考题。
+            背熟「独属通用模板」后直接在这里套写 2022–2026 历年真实考题，也可切到「模板/范文默写」进行 15/25 分钟全盲测速。
           </p>
         </div>
 
@@ -126,20 +130,20 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
           <button
             type="button"
             role="tab"
-            aria-selected={subTab === 'sim'}
-            className={`segmented-item ${subTab === 'sim' ? 'active' : ''}`}
-            onClick={() => setSubTab('sim')}
-          >
-            21篇默写
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-selected={subTab === 'real'}
             className={`segmented-item ${subTab === 'real' ? 'active' : ''}`}
             onClick={() => setSubTab('real')}
           >
-            近5年真题（{REAL_PAST_EXAMS.length}）
+            近5年真题套写（{REAL_PAST_EXAMS.length}）
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subTab === 'sim'}
+            className={`segmented-item ${subTab === 'sim' ? 'active' : ''}`}
+            onClick={() => setSubTab('sim')}
+          >
+            模板/范文默写
           </button>
           <button
             type="button"
@@ -163,18 +167,31 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                   className="btn-subtle"
                   value={essayId}
                   onChange={(e) => setEssayId(e.target.value)}
-                  style={{ maxWidth: '100%', width: 'min(320px, 100%)' }}
+                  style={{ maxWidth: '100%', width: 'min(340px, 100%)' }}
                 >
-                  {dataset.essays.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.category === 'small'
-                        ? `小作文 ${String(item.number).padStart(2, '0')}`
-                        : item.category === 'big'
-                        ? `大作文 ${String(item.number).padStart(2, '0')}`
-                        : '附录样题'}{' '}
-                      · {item.title}
-                    </option>
-                  ))}
+                  <optgroup label="★ 考前9天 · 独属通用模板">
+                    {dataset.essays
+                      .filter((i) => i.category === 'template')
+                      .map((item) => (
+                        <option key={item.id} value={item.id}>
+                          通{String(item.number).padStart(2, '0')} · {item.title}
+                        </option>
+                      ))}
+                  </optgroup>
+                  <optgroup label="原书 20 篇与附录样题">
+                    {dataset.essays
+                      .filter((i) => i.category !== 'template')
+                      .map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.category === 'small'
+                            ? `小作文 ${String(item.number).padStart(2, '0')}`
+                            : item.category === 'big'
+                            ? `大作文 ${String(item.number).padStart(2, '0')}`
+                            : '附录样题'}{' '}
+                          · {item.title}
+                        </option>
+                      ))}
+                  </optgroup>
                 </select>
                 <button type="button" className="btn-subtle" onClick={handleRandomPick}>
                   <Shuffle size={14} />
@@ -249,7 +266,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
 
             <div className="exam-footer-row">
               <span className="mission-meta tabular-nums" style={{ margin: 0 }}>
-                当前已写 {wordCount} 词 · 建议目标 {selectedEssay.category === 'small' ? '100–130' : '150–200'} 词
+                当前已写 {wordCount} 词 · 建议目标 {activeIsSmall ? '100–130' : '150–200'} 词
               </span>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button type="button" className="btn-subtle" onClick={() => setShowRef((v) => !v)}>
@@ -430,7 +447,35 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
           </section>
 
           <aside className="sheet">
-            <h2 className="sheet-section-title">本题安全词袋与防踩雷锦囊</h2>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
+              <h2 className="sheet-section-title" style={{ margin: 0 }}>本题安全词袋与防踩雷锦囊</h2>
+              <button
+                type="button"
+                className="text-link-btn"
+                onClick={() => setShowCheatSheet((v) => !v)}
+              >
+                {showCheatSheet ? '收起通用模板速查' : '速查通用模板骨架'}
+              </button>
+            </div>
+
+            {showCheatSheet && (
+              <div className="template-cheat-box">
+                {selectedReal.category === 'big' ? (
+                  <>
+                    <p><strong>首段（静态/多选）：</strong>Given is a bar/pie chart, clearly illustrating [标题]. Overall, [A] ranks first at [X%], followed closely by [B] at [Y%]. By contrast, [C] and [D] stand at [Z%] and [W%] respectively.</p>
+                    <p><strong>首段（动态/表格）：</strong>Given is a line chart/table, clearly illustrating the striking changes in [主题] from [年1] to [年2]. During this period, [A] rose steadily / more than doubled from [X] to [Y].</p>
+                    <p><strong>二段（直接默写）：</strong>Such statistics, apparently, reflect a noteworthy trend concerning [主题] in contemporary society. Then, what accounts for this phenomenon? For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled [群体] to [动作]. For another, compared with the past, an increasing number of people have realized the significance of [主题]. To be specific, [主题] can bring them [好处1], inspire their passion for [对象], and help them [好处2].</p>
+                    <p><strong>三段（双主体建议）：</strong>In the final analysis, I am convinced that this encouraging trend is bound to continue. On the one hand, [主体A] are/is supposed to [动作A]. On the other hand, it is advisable for [主体B] to [动作B] so that we can build a more harmonious and vibrant society.</p>
+                  </>
+                ) : (
+                  <>
+                    <p><strong>首段：</strong>It is so great to [收到/得知] / I hope everything is going well with you. I am writing for the purpose of [要点1] and [要点2].</p>
+                    <p><strong>二段（4选2积木）：</strong>① 时间地点：`is scheduled to take place at ... in ... and last for ...; is characterized by ...` ② 计划建议：`it is advisable for ... to ...; are supposed to ..., and finally ...` ③ 感受排比：`I was deeply impressed by ...; can bring ... great opportunities to ..., arouse ... passion for ..., and help ...` ④ 询问详情：`Besides, I am quite curious to learn more about ..., such as ...`</p>
+                    <p><strong>尾段：</strong>I am looking forward to hearing from you soon. Please let me know if you have any suggestions or questions.</p>
+                  </>
+                )}
+              </div>
+            )}
             <p
               style={{
                 margin: '0 0 14px',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2, Flame, ShieldAlert } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Flame, ShieldAlert, Zap } from 'lucide-react';
 import { CourseDataset, MemoryMode, NavTab, UserState } from '../types';
 import { SPRINT_20_DAYS, getDaysUntilExam } from '../utils/plan';
 import { BOOSTER_VOCAB_CATEGORIES } from '../data/boosterPack';
@@ -65,10 +65,22 @@ export const SprintView: React.FC<SprintViewProps> = ({
     .map((id) => essayMap.get(id))
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-  const masteredEssayCount = dataset.essays.filter(
+  const templateEssays = React.useMemo(
+    () => dataset.essays.filter((e) => e.category === 'template'),
+    [dataset.essays]
+  );
+  const bookEssays = React.useMemo(
+    () => dataset.essays.filter((e) => e.category !== 'template'),
+    [dataset.essays]
+  );
+
+  const masteredTemplateCount = templateEssays.filter(
     (e) => state.essayProgress[e.id]?.level === 'mastered'
   ).length;
-  const touchedEssayCount = dataset.essays.filter(
+  const masteredEssayCount = bookEssays.filter(
+    (e) => state.essayProgress[e.id]?.level === 'mastered'
+  ).length;
+  const touchedEssayCount = bookEssays.filter(
     (e) => state.essayProgress[e.id] && state.essayProgress[e.id].level !== 'unseen'
   ).length;
 
@@ -84,9 +96,10 @@ export const SprintView: React.FC<SprintViewProps> = ({
   const masteredVocabCount = Object.values(state.vocabMastered).filter(Boolean).length;
 
   const overallPercent = Math.round(
-    ((state.completedDays.length / 20) * 0.4 +
-      (masteredEssayCount / Math.max(dataset.essays.length, 1)) * 0.4 +
-      (masteredFuncCount / Math.max(totalFuncCount, 1)) * 0.2) *
+    ((state.completedDays.length / 20) * 0.3 +
+      (masteredTemplateCount / Math.max(templateEssays.length, 1)) * 0.4 +
+      (masteredEssayCount / Math.max(bookEssays.length, 1)) * 0.2 +
+      (masteredFuncCount / Math.max(totalFuncCount, 1)) * 0.1) *
       100
   );
 
@@ -101,17 +114,100 @@ export const SprintView: React.FC<SprintViewProps> = ({
             不要一次吞下 20 篇全文。先记住每篇加粗的万能功能句骨架，其余只是话题词替换。
           </p>
         </div>
-        {todayEssays.length > 0 && (
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => onOpenEssay(todayEssays[0].id, plan.recommendedMode)}
-          >
-            开始今日第一篇（{MODE_LABEL[plan.recommendedMode]}）
-            <ArrowRight size={16} />
-          </button>
-        )}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {templateEssays.length > 0 && (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => onOpenEssay(templateEssays[0].id, 'study')}
+            >
+              <Zap size={16} />
+              直奔独属通用模板（大作文母版 ①）
+            </button>
+          )}
+          {todayEssays.length > 0 && (
+            <button
+              type="button"
+              className="btn-subtle"
+              onClick={() => onOpenEssay(todayEssays[0].id, plan.recommendedMode)}
+            >
+              原书 Day {plan.day} 范文
+              <ArrowRight size={15} />
+            </button>
+          )}
+        </div>
       </header>
+
+      {/* Featured 9-Day Universal Template Sprint Board */}
+      {templateEssays.length > 0 && (
+        <section className="sheet template-hero-sheet">
+          <div className="day-strip-header" style={{ marginBottom: 10 }}>
+            <div>
+              <span className="template-badge">考前 9 天主战场 · 写完首段直接默写</span>
+              <h2 className="sheet-section-title" style={{ margin: '6px 0 0', fontSize: '1.125rem' }}>
+                独属极简通用默写模板（{masteredTemplateCount} / {templateEssays.length} 篇已滚瓜烂熟）
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="text-link-btn"
+              onClick={() => onNavigate('exam')}
+            >
+              背完直接套近5年真题实操
+              <ArrowRight size={14} />
+            </button>
+          </div>
+          <p className="mission-meta" style={{ margin: '0 0 14px', maxWidth: '72ch' }}>
+            大作文不再硬背 10 篇：先背死「通01 静态/多选柱图母版」（一次性拿走 85% 通用二三段），再补「通02–04」的 3 个微开头与「通07」4 句会议纪要，直接闭眼默写套全部真题。
+          </p>
+
+          <div className="template-card-grid">
+            {templateEssays.map((tpl) => {
+              const prog = state.essayProgress[tpl.id];
+              const lvl = prog?.level || 'unseen';
+              const best = prog?.bestDictationScore;
+              return (
+                <div key={tpl.id} className="template-mini-card">
+                  <div className="template-mini-top">
+                    <span className="template-mini-code tabular-nums">
+                      通{String(tpl.number).padStart(2, '0')}
+                    </span>
+                    <span className="status-dot-label">
+                      <span className={`status-dot ${lvl}`} />
+                      {best !== undefined ? `默写 ${best}%` : MASTERY_LABEL[lvl]}
+                    </span>
+                  </div>
+                  <p className="template-mini-title">{tpl.title}</p>
+                  <p className="template-mini-sub">{tpl.subtype}</p>
+                  <div className="template-mini-actions">
+                    <button
+                      type="button"
+                      className="text-link-btn"
+                      onClick={() => onOpenEssay(tpl.id, 'study')}
+                    >
+                      精读
+                    </button>
+                    <button
+                      type="button"
+                      className="text-link-btn"
+                      onClick={() => onOpenEssay(tpl.id, 'skeleton')}
+                    >
+                      骨架
+                    </button>
+                    <button
+                      type="button"
+                      className="text-link-btn"
+                      onClick={() => onOpenEssay(tpl.id, 'recall')}
+                    >
+                      默写
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <div className="sprint-grid">
         <section className="sheet">
@@ -270,13 +366,21 @@ export const SprintView: React.FC<SprintViewProps> = ({
 
             <div className="stat-lines">
               <div className="stat-line">
+                <span className="stat-line-label" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                  ★ 独属通用模板掌握
+                </span>
+                <span className="stat-line-val tabular-nums" style={{ color: 'var(--accent)' }}>
+                  {masteredTemplateCount} / {templateEssays.length} 篇
+                </span>
+              </div>
+              <div className="stat-line">
                 <span className="stat-line-label">20 天计划已打卡</span>
                 <span className="stat-line-val tabular-nums">{state.completedDays.length} / 20 天</span>
               </div>
               <div className="stat-line">
                 <span className="stat-line-label">全书范文掌握（含附录样题）</span>
                 <span className="stat-line-val tabular-nums">
-                  {masteredEssayCount} 熟 / {touchedEssayCount} 已学 / {dataset.essays.length} 篇
+                  {masteredEssayCount} 熟 / {touchedEssayCount} 已学 / {bookEssays.length} 篇
                 </span>
               </div>
               <div className="stat-line">

@@ -10,7 +10,8 @@ import {
   Sun,
 } from 'lucide-react';
 import { COURSE_DATASET } from './data/courseData';
-import { MasteryLevel, MemoryMode, NavTab, SyncConfig, SyncRuntimeStatus, UserState } from './types';
+import { UNIVERSAL_TEMPLATES } from './data/universalTemplates';
+import { CourseDataset, MasteryLevel, MemoryMode, NavTab, SyncConfig, SyncRuntimeStatus, UserState } from './types';
 import { getDaysUntilExam } from './utils/plan';
 import {
   loadUserState,
@@ -40,19 +41,24 @@ import { VocabBankView } from './components/VocabBankView';
 import { ExamSimView } from './components/ExamSimView';
 import { SyncModal, SyncModalTab } from './components/SyncModal';
 
+const FULL_DATASET: CourseDataset = {
+  ...COURSE_DATASET,
+  essays: [...UNIVERSAL_TEMPLATES, ...COURSE_DATASET.essays],
+};
+
 const NAV_ITEMS: { id: NavTab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   { id: 'sprint', label: '今日冲刺', shortLabel: '冲刺', icon: <Calendar size={18} /> },
-  { id: 'essays', label: '20篇精背', shortLabel: '20篇', icon: <BookOpen size={18} /> },
+  { id: 'essays', label: '模板 & 20篇', shortLabel: '模板', icon: <BookOpen size={18} /> },
   { id: 'functions', label: '30功能句', shortLabel: '功能句', icon: <Layers size={18} /> },
   { id: 'vocab', label: '高频词伙', shortLabel: '词伙', icon: <Sparkles size={18} /> },
-  { id: 'exam', label: '考场默写', shortLabel: '默写', icon: <FilePenLine size={18} /> },
+  { id: 'exam', label: '真题默写', shortLabel: '实战', icon: <FilePenLine size={18} /> },
 ];
 
 export default function App() {
   const [state, setState] = React.useState<UserState>(() => loadUserState());
   const [activeTab, setActiveTab] = React.useState<NavTab>('sprint');
   const [selectedEssayId, setSelectedEssayId] = React.useState<string>(
-    COURSE_DATASET.essays[0]?.id || 'small-01'
+    UNIVERSAL_TEMPLATES[0]?.id || COURSE_DATASET.essays[0]?.id || 'small-01'
   );
   const [memoryMode, setMemoryMode] = React.useState<MemoryMode>('study');
 
@@ -495,7 +501,7 @@ export default function App() {
       <main className="app-main">
         {activeTab === 'sprint' && (
           <SprintView
-            dataset={COURSE_DATASET}
+            dataset={FULL_DATASET}
             state={state}
             onSelectDay={handleSelectDay}
             onToggleDayDone={handleToggleDayDone}
@@ -509,7 +515,7 @@ export default function App() {
 
         {activeTab === 'essays' && (
           <EssayStudio
-            dataset={COURSE_DATASET}
+            dataset={FULL_DATASET}
             state={state}
             selectedEssayId={selectedEssayId}
             memoryMode={memoryMode}
@@ -528,7 +534,7 @@ export default function App() {
 
         {activeTab === 'functions' && (
           <FunctionalBankView
-            dataset={COURSE_DATASET}
+            dataset={FULL_DATASET}
             state={state}
             onRateFunc={handleRateFunc}
             onToggleWeak={handleToggleWeak}
@@ -537,7 +543,7 @@ export default function App() {
 
         {activeTab === 'vocab' && (
           <VocabBankView
-            dataset={COURSE_DATASET}
+            dataset={FULL_DATASET}
             state={state}
             onToggleVocab={handleToggleVocab}
           />
@@ -545,7 +551,7 @@ export default function App() {
 
         {activeTab === 'exam' && (
           <ExamSimView
-            dataset={COURSE_DATASET}
+            dataset={FULL_DATASET}
             state={state}
             onRecordScore={handleRecordScore}
             onRemoveWeak={(id) => mutateProgress((prev) => removeWeakSentenceById(prev, id))}

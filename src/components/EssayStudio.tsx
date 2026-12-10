@@ -82,7 +82,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   onToggleWeak,
   onToggleSpelledWord,
 }) => {
-  const [filter, setFilter] = React.useState<'all' | 'small' | 'big' | 'new'>('all');
+  const [filter, setFilter] = React.useState<'all' | 'template' | 'small' | 'big' | 'new'>('all');
   const [search, setSearch] = React.useState('');
   const [showPrompt, setShowPrompt] = React.useState(true);
   const [showScaffold, setShowScaffold] = React.useState(true);
@@ -121,6 +121,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   const filteredEssays = React.useMemo(() => {
     const q = search.trim().toLowerCase();
     return dataset.essays.filter((item) => {
+      if (filter === 'template' && item.category !== 'template') return false;
       if (filter === 'small' && item.category !== 'small') return false;
       if (filter === 'big' && item.category !== 'big') return false;
       if (filter === 'new' && !item.isNewSyllabus) return false;
@@ -189,8 +190,13 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   const nextEssay = dataset.essays[(currentIndex + 1) % dataset.essays.length];
   const activeModeObj = MODES.find((m) => m.id === memoryMode) || MODES[0];
 
+  const isTemplate = essay.category === 'template';
+  const isSmallType = essay.category === 'small' || essay.id.startsWith('tpl-small-');
+
   const categoryText =
-    essay.category === 'small'
+    essay.category === 'template'
+      ? `独属通用模板 ${String(essay.number).padStart(2, '0')}`
+      : essay.category === 'small'
       ? `小作文 ${String(essay.number).padStart(2, '0')}`
       : essay.category === 'big'
       ? `大作文 ${String(essay.number).padStart(2, '0')}`
@@ -410,7 +416,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                 </span>
               )}
             </div>
-            {result.usedContraction && essay.category !== 'small' && (
+            {result.usedContraction && !isSmallType && (
               <p className="mission-meta" style={{ margin: '0 0 8px' }}>
                 已自动识别标准缩写（如 I&apos;m = I am）并计满分；考场写大作文议论文时建议尽量展开为完整形式更显正式。
               </p>
@@ -471,16 +477,17 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
             {(
               [
                 ['all', '全部'],
-                ['small', '小作文'],
-                ['big', '大作文'],
-                ['new', '新大纲'],
+                ['template', '通用'],
+                ['small', '小作'],
+                ['big', '大作'],
+                ['new', '新纲'],
               ] as const
             ).map(([val, label]) => (
               <button
                 key={val}
                 type="button"
                 className={`segmented-item ${filter === val ? 'active' : ''}`}
-                style={{ flex: 1, justifyContent: 'center', padding: '6px 8px' }}
+                style={{ flex: 1, justifyContent: 'center', padding: '6px 4px', fontSize: '0.8125rem' }}
                 onClick={() => setFilter(val)}
               >
                 {label}
@@ -497,20 +504,28 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
         </div>
 
         <div className="sidebar-list">
-          {(['small', 'big', 'appendix'] as const).map((cat) => {
+          {(['template', 'small', 'big', 'appendix'] as const).map((cat) => {
             const list = filteredEssays.filter((e) => e.category === cat);
             if (!list.length) return null;
             const label =
-              cat === 'small'
+              cat === 'template'
+                ? `★ 考前9天 · 独属通用模板（${list.length} 篇）`
+                : cat === 'small'
                 ? '第一章 · 小作文（10 篇）'
                 : cat === 'big'
                 ? '第二章 · 大作文（10 篇）'
                 : '附录 · 2027 新大纲样题';
             return (
               <div key={cat}>
-                <div className="sidebar-group-label">{label}</div>
+                <div className={`sidebar-group-label ${cat === 'template' ? 'is-template' : ''}`}>
+                  {label}
+                </div>
                 {list.map((item) => {
                   const lvl = state.essayProgress[item.id]?.level || 'unseen';
+                  const prefix =
+                    item.category === 'template'
+                      ? `通${String(item.number).padStart(2, '0')}`
+                      : String(item.number).padStart(2, '0');
                   return (
                     <button
                       key={item.id}
@@ -521,7 +536,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                       <span className={`status-dot sidebar-item-dot ${lvl}`} />
                       <span className="sidebar-item-text">
                         <span className="sidebar-item-title">
-                          {String(item.number).padStart(2, '0')} {item.title}
+                          {prefix} {item.title}
                         </span>
                         <span className="sidebar-item-sub tabular-nums">
                           {item.subtype} · {item.essay.wordCount || 150} 词
@@ -542,26 +557,42 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
         {/* Mobile Essay Switcher */}
         <div className="mobile-essay-select no-print">
           <select
-            aria-label="选择背诵范文"
+            aria-label="选择背诵范文或通用模板"
             value={essay.id}
             onChange={(e) => onSelectEssay(e.target.value)}
           >
-            {dataset.essays.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.category === 'small'
-                  ? `小作文 ${String(item.number).padStart(2, '0')}`
-                  : item.category === 'big'
-                  ? `大作文 ${String(item.number).padStart(2, '0')}`
-                  : '附录样题'}{' '}
-                · {item.title}
-              </option>
-            ))}
+            <optgroup label="★ 考前9天 · 独属通用模板">
+              {dataset.essays
+                .filter((i) => i.category === 'template')
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    通{String(item.number).padStart(2, '0')} · {item.title}
+                  </option>
+                ))}
+            </optgroup>
+            <optgroup label="原书 20 篇与附录样题">
+              {dataset.essays
+                .filter((i) => i.category !== 'template')
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.category === 'small'
+                      ? `小作文 ${String(item.number).padStart(2, '0')}`
+                      : item.category === 'big'
+                      ? `大作文 ${String(item.number).padStart(2, '0')}`
+                      : '附录样题'}{' '}
+                    · {item.title}
+                  </option>
+                ))}
+            </optgroup>
           </select>
         </div>
 
         <article className="study-sheet">
           <header className="study-header">
             <div>
+              {isTemplate && (
+                <span className="template-badge">考前9天 · 独属通用默写模板</span>
+              )}
               <h1 className="study-title">{essay.title}</h1>
               <p className="study-meta-line tabular-nums">
                 {categoryText} · {essay.subtype} · {essay.essay.wordCount || 150} 词
@@ -589,11 +620,18 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
 
           {/* 3-Step Method Checklist */}
           <div className="three-step-bar" aria-label="范文背诵三步法打卡">
-            {[
-              { n: 1, text: '第一步：审题与生词预习' },
-              { n: 2, text: '第二步：熟读与骨架背诵' },
-              { n: 3, text: '第三步：功能句默写验收' },
-            ].map((step) => {
+            {(isTemplate
+              ? [
+                  { n: 1, text: '第一步：分清85%必背骨架与15%槽位' },
+                  { n: 2, text: '第二步：骨架透视与挖空脱稿' },
+                  { n: 3, text: '第三步：中译反推95%+默写验收' },
+                ]
+              : [
+                  { n: 1, text: '第一步：审题与生词预习' },
+                  { n: 2, text: '第二步：熟读与骨架背诵' },
+                  { n: 3, text: '第三步：功能句默写验收' },
+                ]
+            ).map((step) => {
               const checked = progress.completedSteps.includes(step.n);
               return (
                 <button
@@ -629,7 +667,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                 {essay.topicAnalysis && (
                   <div style={{ marginTop: 16 }}>
                     <h3 style={{ margin: '0 0 6px', fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
-                      石雷鹏题目解读
+                      {isTemplate ? '通用模板使用法则与跨题替换指南' : '石雷鹏题目解读'}
                     </h3>
                     <p
                       style={{
@@ -803,6 +841,30 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
             </div>
           </div>
 
+          {isTemplate && (
+            <div className="template-quick-bar no-print">
+              <span>
+                <strong>默写法则：</strong>蓝色高亮 = 考场原封不动直接默写的 85% 万能骨架，普通黑字 = 随题替换的 15% 槽位词。
+              </span>
+              <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                <button
+                  type="button"
+                  className="text-link-btn"
+                  onClick={() => onChangeMode('skeleton')}
+                >
+                  透视85%骨架
+                </button>
+                <button
+                  type="button"
+                  className="text-link-btn"
+                  onClick={() => onChangeMode('recall')}
+                >
+                  直接盲打默写
+                </button>
+              </div>
+            </div>
+          )}
+
           <p className="mode-tip">{activeModeObj.tip}</p>
 
           {/* Spelling-Trap Radar Drawer (shown when 易错拼写 is toggled on) */}
@@ -951,7 +1013,9 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
           {/* Bonus: 相关表达积累 + 好句积累 */}
           {essay.extraExpressions.length > 0 && (
             <section className="bonus-section">
-              <h2 className="subsection-heading">同话题相关表达积累</h2>
+              <h2 className="subsection-heading">
+                {isTemplate ? '跨题替换槽位 & 真题瞪眼套写速查' : '同话题相关表达积累'}
+              </h2>
               {essay.extraExpressionsIntro && (
                 <p style={{ margin: '8px 0 0', fontSize: 'var(--text-sm)', color: 'var(--ink-muted)', maxWidth: '66ch' }}>
                   {essay.extraExpressionsIntro}
@@ -970,7 +1034,9 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
 
           {essay.goodSentences.length > 0 && (
             <section className="bonus-section">
-              <h2 className="subsection-heading">高分好句积累</h2>
+              <h2 className="subsection-heading">
+                {isTemplate ? '负面开关 / 解释大法 / 兜底变形句' : '高分好句积累'}
+              </h2>
               <div className="good-sent-list">
                 {essay.goodSentences.map((gs, idx) => {
                   const gsWeakId = `${essay.id}-gs${idx}`;
