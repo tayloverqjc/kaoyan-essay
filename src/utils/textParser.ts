@@ -203,6 +203,8 @@ const SPELLING_TRAP_SYLLABLES: Record<string, string> = {
   encouraging: 'en·cour·ag·ing',
   sustained: 'sus·tained',
   viewpoint: 'view·point',
+  widespread: 'wide·spread',
+  reliance: 're·li·ance',
   contrasting: 'con·trast·ing',
 };
 

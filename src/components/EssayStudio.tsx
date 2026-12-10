@@ -657,7 +657,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
           <div className="three-step-bar" aria-label="范文背诵三步法打卡">
             {(isTemplate
               ? [
-                  { n: 1, text: '第一步：分清85%必背骨架与15%槽位' },
+                  { n: 1, text: '第一步：分清固定万能骨架与随题槽位' },
                   { n: 2, text: '第二步：骨架透视与挖空脱稿' },
                   { n: 3, text: '第三步：中译反推95%+默写验收' },
                 ]
@@ -911,7 +911,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
           {isTemplate && (
             <div className="template-quick-bar no-print">
               <span>
-                <strong>默写法则：</strong>蓝色高亮 = 考场原封不动直接默写的 85% 万能骨架，普通黑字 = 随题替换的 15% 槽位词。
+                <strong>默写法则：</strong>蓝色高亮 = 考场原封不动直接默写的固定骨架（大作文约 65%–70%），普通黑字 = 随题替换的槽位词。
               </span>
               <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                 <button
@@ -919,7 +919,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                   className="text-link-btn"
                   onClick={() => onChangeMode('skeleton')}
                 >
-                  透视85%骨架
+                  透视万能骨架
                 </button>
                 <button
                   type="button"

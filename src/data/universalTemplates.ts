@@ -6,7 +6,7 @@ import { EssayItem } from '../types';
  * 1. 大作文唯一 1 篇（tpl-big）：二三段永远锁死同一套去毒高分默写骨架，顶部只一键切换 4 种超短首段开头（静态表 / 动态表 / 图画 / 新大纲材料）
  * 2. 小作文唯一 1 篇（tpl-small）：核心骨架一脉相承，顶部只一键切换 3 种格式（书信邮件 / 通知告示 / 2027新大纲会议纪要）
  *
- * 规则：蓝色加粗（**...**）= 考场必须一字不差默写的 85% 万能骨架；普通黑字 = 随题替换的 15% 槽位词。
+ * 规则：蓝色加粗（**...**）= 考场必须一字不差默写的固定骨架（大作文约占 65%–70%）；普通黑字 = 随题替换的槽位词。
  */
 export const UNIVERSAL_TEMPLATES: EssayItem[] = [
   {
@@ -37,7 +37,7 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
       ],
     },
     topicAnalysis:
-      '★ 极简核心公式 = 【表/图/材料 2–3 句首段】 + 【唯一默写第二段】 + 【唯一默写第三段】：\n1. 先点上方「骨架透视」：全篇 85% 都是蓝色通用骨架，黑字只是考场按题替换的 4–5 个短语！\n2. 为什么比硬背“马斯洛+《统计学》线性混合模型”更强？因为本模板的二段（经济科技宏观赋能 + 观念对比三连排比）和三段（双主体精准落地）同样能做到闭眼默写，但逻辑自然、零语法暗伤、不撞车、绝不会因强行硬套学术假论文被压分！\n3. 遇到负面话题（如屏幕沉迷/浪费）：只需把二段 `enabled ... to ...` 换 `led many people to ...`，三段首句换 `this issue deserves our sustained attention`；遇到卡壳或材料作文：二段第二条原因直接甩出你背熟的 `A case in point is myself` 亲历兜底卡！',
+      '★ 极简核心公式 = 【表/图/材料 2–3 句首段】 + 【唯一默写第二段】 + 【唯一默写第三段】：\n1. 先点上方「骨架透视」：全篇约 65%–70% 都是蓝色固定骨架，黑字只是考场按题替换的 4–5 个短语！\n2. 静态图与动态图 100% 逻辑自洽：二段统一用 reveal a noteworthy phenomenon concerning ...（彻底避开静态调查写 trend 的逻辑硬伤），三段正向用 this positive phenomenon will become increasingly widespread，负面换 this issue deserves our sustained attention。\n3. 四种题型（静态表 / 动态表 / 图画 / 新大纲材料）的二三段句型结构 100% 完全一致！遇到负面话题（如屏幕沉迷/浪费），只需切换二段 3 个极性动词（见变体 ④ 示范）；万一考场实在想不出第二条原因，可直接把 For another 两句换成你 small-02 背熟的 Moreover, a case in point is myself 亲历兜底卡！',
     outline: [
       {
         section: '首段 · 静态/多选数据三句法（随题型 4 选 1）',
@@ -45,25 +45,25 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
         steps: ['Given is a bar/pie chart 交代标题', '抓第1名 ranks first at + 第2名 followed closely by', 'By contrast 合并后两项 stand at ... respectively'],
       },
       {
-        section: '二段 · 唯一闭眼默写双引擎（全题型通用）',
-        sentenceHint: '5 句 · 约 90 词',
-        steps: ['Such statistics 联系主旨 + 设问引出原因', 'For one thing 经济与科技进步宏观赋能', 'For another 对比过去意识觉醒 + 三连排比好处'],
+        section: '二段 · 唯一闭眼默写双引擎（全题型 100% 通用）',
+        sentenceHint: '5 句 · 约 86 词',
+        steps: ['Such statistics 揭示现象 + 设问 what accounts for it', 'For one thing 经济与科技进步宏观赋能', 'For another 对比过去意识觉醒 + 三连排比好处'],
       },
       {
-        section: '三段 · 唯一同质归一与双主体建议（全题型通用）',
+        section: '三段 · 唯一同质归一与双主体建议（全题型 100% 通用）',
         sentenceHint: '3 句 · 约 52 词',
-        steps: ['In the final analysis 趋势/关注判断', 'On the one hand 主体 A 应该做什么', 'On the other hand 主体 B 建议做什么 + 社会升华'],
+        steps: ['In the final analysis 现象普及/关注判断', 'On the one hand 主体 A 应该做什么', 'On the other hand 主体 B 建议做什么 + 社会升华'],
       },
     ],
     vocab: [
       { term: 'ranks first at / stand at ... respectively', pos: 'v.', meaning: '高居首位达到 / 分别达到（单选/多选通用零雷区）' },
       { term: 'rose steadily / more than doubled', pos: 'v.', meaning: '稳步上升 / 翻了一倍多（动态表去毒动词）' },
       { term: 'accelerated markedly / declined noticeably', pos: 'v.', meaning: '显著加速（拐点）/ 明显下降' },
-      { term: 'contemporary society', pos: 'n.', meaning: '当代社会（二段默写高频）' },
+      { term: 'reveal a noteworthy phenomenon', pos: 'v.', meaning: '揭示一个值得关注的现象（静/动态图表与图画全通用）' },
       { term: 'be characterized by', pos: 'v.', meaning: '以……为特征（复用你已背熟的小作文骨头）' },
-      { term: 'accounts for this phenomenon', pos: 'v.', meaning: '解释这一现象（二段设问句干）' },
+      { term: 'what accounts for it', pos: 'phr.', meaning: '是什么导致了它（二段超短设问句干）' },
       { term: 'In the final analysis', pos: 'adv.', meaning: '归根结底（三段高级总结信号词）' },
-      { term: 'harmonious and vibrant', pos: 'adj.', meaning: '和谐且充满活力的（尾段升华收束词）' },
+      { term: 'increasingly widespread / harmonious and vibrant', pos: 'adj.', meaning: '越来越普及 / 和谐且充满活力的（尾段收束词）' },
     ],
     essay: {
       paragraphs: [
@@ -72,15 +72,15 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
           zh: '所给是一幅柱状图，清晰展示了人们对儿童户外活动的看法。总体而言，满足好奇心以54.6%高居首位，紧随其后的是促进观察力，达到54.5%。相比之下，强身健体和增强亲子互动分别达到37.2%和33.2%。',
         },
         {
-          en: '**Such statistics, apparently, reflect a noteworthy trend concerning** children\'s outdoor activities **in contemporary society.** **Then, what accounts for this phenomenon?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled** ordinary families **to** pay greater attention to children\'s all-round development. **For another, compared with the past, an increasing number of people have realized the significance of** outdoor activities. **To be specific,** embracing nature **can bring them** better physical fitness, **inspire their passion for** exploring the world, **and help them** strengthen family bonds.',
-          zh: '显然，这些数据反映了当代社会中关于儿童户外活动的一个值得关注的趋势。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这使得普通家庭能够更加关注孩子的全面发展。另一方面，与过去相比，越来越多的人已经意识到户外活动的重要性。具体而言，拥抱自然能够带给他们更好的身体素质，激发他们探索世界的热情，并帮助他们增进家庭纽带。',
+          en: '**Such statistics, apparently, reveal a noteworthy phenomenon concerning** children\'s outdoor activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled** ordinary families **to** pay greater attention to children\'s all-round development. **For another, compared with the past, an increasing number of people have realized the significance of** outdoor activities. **To be specific,** embracing nature **can bring them** better physical fitness, **inspire their passion for** exploring the world, **and help them** strengthen family bonds.',
+          zh: '显然，这些数据揭示了关于儿童户外活动的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这使得普通家庭能够更加关注孩子的全面发展。另一方面，与过去相比，越来越多的人已经意识到户外活动的重要性。具体而言，拥抱自然能够带给他们更好的身体素质，激发他们探索世界的热情，并帮助他们增进家庭纽带。',
         },
         {
-          en: '**In the final analysis, I am convinced that this encouraging trend is bound to continue.** **On the one hand,** schools **are supposed to** organize more colorful outdoor courses for students. **On the other hand, it is advisable for** parents **to** encourage children to stay away from electronic screens **so that we can build a more harmonious and vibrant society.**',
-          zh: '归根结底，我坚信这一令人鼓舞的趋势必将持续下去。一方面，学校应该为学生组织更多丰富多彩的户外课程。另一方面，建议家长鼓励孩子远离电子屏幕，从而让我们共同建设一个更加和谐且充满活力的社会。',
+          en: '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** schools **are supposed to** organize more colorful outdoor courses for students. **On the other hand, it is advisable for** parents **to** encourage children to stay away from electronic screens **so that we can build a more harmonious and vibrant society.**',
+          zh: '归根结底，我坚信这一积极现象将会越来越普及。一方面，学校应该为学生组织更多丰富多彩的户外课程。另一方面，建议家长鼓励孩子远离电子屏幕，从而让我们共同建设一个更加和谐且充满活力的社会。',
         },
       ],
-      wordCount: 198,
+      wordCount: 194,
     },
     variants: [
       {
@@ -95,15 +95,15 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
               zh: '所给是一幅柱状图，清晰展示了人们对儿童户外活动的看法。总体而言，满足好奇心以54.6%高居首位，紧随其后的是促进观察力，达到54.5%。相比之下，强身健体和增强亲子互动分别达到37.2%和33.2%。',
             },
             {
-              en: '**Such statistics, apparently, reflect a noteworthy trend concerning** children\'s outdoor activities **in contemporary society.** **Then, what accounts for this phenomenon?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled** ordinary families **to** pay greater attention to children\'s all-round development. **For another, compared with the past, an increasing number of people have realized the significance of** outdoor activities. **To be specific,** embracing nature **can bring them** better physical fitness, **inspire their passion for** exploring the world, **and help them** strengthen family bonds.',
-              zh: '显然，这些数据反映了当代社会中关于儿童户外活动的一个值得关注的趋势。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这使得普通家庭能够更加关注孩子的全面发展。另一方面，与过去相比，越来越多的人已经意识到户外活动的重要性。具体而言，拥抱自然能够带给他们更好的身体素质，激发他们探索世界的热情，并帮助他们增进家庭纽带。',
+              en: '**Such statistics, apparently, reveal a noteworthy phenomenon concerning** children\'s outdoor activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled** ordinary families **to** pay greater attention to children\'s all-round development. **For another, compared with the past, an increasing number of people have realized the significance of** outdoor activities. **To be specific,** embracing nature **can bring them** better physical fitness, **inspire their passion for** exploring the world, **and help them** strengthen family bonds.',
+              zh: '显然，这些数据揭示了关于儿童户外活动的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这使得普通家庭能够更加关注孩子的全面发展。另一方面，与过去相比，越来越多的人已经意识到户外活动的重要性。具体而言，拥抱自然能够带给他们更好的身体素质，激发他们探索世界的热情，并帮助他们增进家庭纽带。',
             },
             {
-              en: '**In the final analysis, I am convinced that this encouraging trend is bound to continue.** **On the one hand,** schools **are supposed to** organize more colorful outdoor courses for students. **On the other hand, it is advisable for** parents **to** encourage children to stay away from electronic screens **so that we can build a more harmonious and vibrant society.**',
-              zh: '归根结底，我坚信这一令人鼓舞的趋势必将持续下去。一方面，学校应该为学生组织更多丰富多彩的户外课程。另一方面，建议家长鼓励孩子远离电子屏幕，从而让我们共同建设一个更加和谐且充满活力的社会。',
+              en: '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** schools **are supposed to** organize more colorful outdoor courses for students. **On the other hand, it is advisable for** parents **to** encourage children to stay away from electronic screens **so that we can build a more harmonious and vibrant society.**',
+              zh: '归根结底，我坚信这一积极现象将会越来越普及。一方面，学校应该为学生组织更多丰富多彩的户外课程。另一方面，建议家长鼓励孩子远离电子屏幕，从而让我们共同建设一个更加和谐且充满活力的社会。',
             },
           ],
-          wordCount: 198,
+          wordCount: 194,
         },
       },
       {
@@ -143,13 +143,13 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
           },
           {
             section: '二段 · 与 ① 完全同款闭眼默写',
-            sentenceHint: '5 句 · 约 88 词',
-            steps: ['Such statistics 联系主旨 + 设问（原封不动）', 'For one thing 经济与科技赋能（原封不动）', 'For another 对比过去 + 三连排比（原封不动）'],
+            sentenceHint: '5 句 · 约 84 词',
+            steps: ['Such statistics 揭示现象 + 设问（原封不动）', 'For one thing 经济与科技赋能（原封不动）', 'For another 对比过去 + 三连排比（原封不动）'],
           },
           {
             section: '三段 · 与 ① 完全同款双主体建议',
-            sentenceHint: '3 句 · 约 52 词',
-            steps: ['In the final analysis 趋势判断（原封不动）', '主体 A（快递企业）降本增效环保', '主体 B（消费者）绿色消费 + 社会升华（原封不动）'],
+            sentenceHint: '3 句 · 约 51 词',
+            steps: ['In the final analysis 现象普及判断（原封不动）', '主体 A（快递企业）降本增效环保', '主体 B（消费者）绿色消费 + 社会升华（原封不动）'],
           },
         ],
         essay: {
@@ -159,15 +159,15 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
               zh: '所给是一幅柱状图，清晰展示了2018年至2020年我国快递业务量的显著变化。在此期间，快递业务总量从510亿件稳步上升至830亿件。与此同时，尤其值得注意的是农村快递件数翻了一倍多，从120亿件急剧攀升至300亿件。',
             },
             {
-              en: '**Such statistics, apparently, reflect a noteworthy trend concerning** the booming express delivery industry **in contemporary society.** **Then, what accounts for this phenomenon?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled** urban and rural families **to** shop online with great convenience. **For another, compared with the past, an increasing number of people have realized the significance of** efficient logistics services. **To be specific,** express delivery **can bring them** tremendous convenience, **inspire their passion for** modern digital lifestyles, **and help them** save valuable time and energy.',
-              zh: '显然，这些数据反映了当代社会中关于快递行业蓬勃发展的一个值得关注的趋势。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这使得城乡家庭能够极其便利地进行网上购物。另一方面，与过去相比，越来越多的人已经意识到高效物流服务的重要性。具体而言，快递服务能够带给他们极大的便利，激发他们对现代数字生活方式的热情，并帮助他们节省宝贵的时间和精力。',
+              en: '**Such statistics, apparently, reveal a noteworthy phenomenon concerning** the booming express delivery service. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled** urban and rural families **to** shop online with great convenience. **For another, compared with the past, an increasing number of people have realized the significance of** efficient logistics services. **To be specific,** express delivery **can bring them** tremendous convenience, **inspire their passion for** modern digital lifestyles, **and help them** save valuable time and energy.',
+              zh: '显然，这些数据揭示了关于快递服务蓬勃发展的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这使得城乡家庭能够极其便利地进行网上购物。另一方面，与过去相比，越来越多的人已经意识到高效物流服务的重要性。具体而言，快递服务能够带给他们极大的便利，激发他们对现代数字生活方式的热情，并帮助他们节省宝贵的时间和精力。',
             },
             {
-              en: '**In the final analysis, I am convinced that this encouraging trend is bound to continue.** **On the one hand,** express companies **are supposed to** improve service efficiency while reducing packaging waste. **On the other hand, it is advisable for** consumers **to** practice green shopping habits **so that we can build a more harmonious and vibrant society.**',
-              zh: '归根结底，我坚信这一令人鼓舞的趋势必将持续下去。一方面，快递企业应该在减少包装浪费的同时提升服务效率。另一方面，建议消费者践行绿色购物习惯，从而让我们共同建设一个更加和谐且充满活力的社会。',
+              en: '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** express companies **are supposed to** improve service efficiency while reducing packaging waste. **On the other hand, it is advisable for** consumers **to** practice green shopping habits **so that we can build a more harmonious and vibrant society.**',
+              zh: '归根结底，我坚信这一积极现象将会越来越普及。一方面，快递企业应该在减少包装浪费的同时提升服务效率。另一方面，建议消费者践行绿色购物习惯，从而让我们共同建设一个更加和谐且充满活力的社会。',
             },
           ],
-          wordCount: 205,
+          wordCount: 201,
         },
       },
       {
@@ -199,13 +199,13 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
           },
           {
             section: '二段 · 与 ① 完全同款闭眼默写',
-            sentenceHint: '5 句 · 约 90 词',
-            steps: ['Such a scene and the statistics above 联系主旨（单图用 Such a scene reflects）', 'For one thing 经济与科技赋能（原封不动）', 'For another 对比过去 + 三连排比（原封不动）'],
+            sentenceHint: '5 句 · 约 86 词',
+            steps: ['Such a scene and the statistics above 揭示现象（单图用 Such a scene reveals）', 'For one thing 经济与科技赋能（原封不动）', 'For another 对比过去 + 三连排比（原封不动）'],
           },
           {
             section: '三段 · 与 ① 完全同款双主体建议',
             sentenceHint: '3 句 · 约 51 词',
-            steps: ['In the final analysis 趋势判断（原封不动）', '主体 A（政府 is）建更多公共设施', '主体 B（全社会/个人）关爱互助 + 社会升华（原封不动）'],
+            steps: ['In the final analysis 现象普及判断（原封不动）', '主体 A（政府 is）建更多公共设施', '主体 B（全社会/个人）关爱互助 + 社会升华（原封不动）'],
           },
         ],
         essay: {
@@ -215,22 +215,22 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
               zh: '左侧图画展现了一个生动的场景，其中一位残障人士正沿着无障碍通道轻松通行。与此同时，右侧图表清晰展示了配备无障碍通道的公共场所比例从2021年的56%稳步上升至2025年的85%。',
             },
             {
-              en: '**Such a scene and the statistics above, apparently, reflect a noteworthy trend concerning** public care for people with disabilities **in contemporary society.** **Then, what accounts for this phenomenon?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled** local governments **to** invest more budgets in public barrier-free facilities. **For another, compared with the past, an increasing number of people have realized the significance of** social equality. **To be specific,** accessible facilities **can bring** those in need **tremendous convenience,** **inspire their passion for** independent living, **and help them** enjoy a warmer community.',
-              zh: '显然，上述场景与数据反映了当代社会中关于关爱残障人士的一个值得关注的趋势。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这使得地方政府能够向公共无障碍设施投入更多预算。另一方面，与过去相比，越来越多的人已经意识到社会平等的重要性。具体而言，无障碍设施能够带给有需要的人极大便利，激发他们独立生活的热情，并帮助他们享受更温暖的社区。',
+              en: '**Such a scene and the statistics above, apparently, reveal a noteworthy phenomenon concerning** public care for people with disabilities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled** local governments **to** invest more funds in public barrier-free facilities. **For another, compared with the past, an increasing number of people have realized the significance of** social equality. **To be specific,** accessible facilities **can bring** those in need **tremendous convenience,** **inspire their passion for** independent living, **and help them** enjoy a warmer community.',
+              zh: '显然，上述场景与数据揭示了关于关爱残障人士的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这使得地方政府能够向公共无障碍设施投入更多资金。另一方面，与过去相比，越来越多的人已经意识到社会平等的重要性。具体而言，无障碍设施能够带给有需要的人极大便利，激发他们独立生活的热情，并帮助他们享受更温暖的社区。',
             },
             {
-              en: '**In the final analysis, I am convinced that this encouraging trend is bound to continue.** **On the one hand,** the government **is supposed to** build more accessible pathways in public places. **On the other hand, it is advisable for** ordinary citizens **to** care for and respect disabled people **so that we can build a more harmonious and vibrant society.**',
-              zh: '归根结底，我坚信这一令人鼓舞的趋势必将持续下去。一方面，政府应该在公共场所修建更多无障碍通道。另一方面，建议普通市民关爱并尊重残障人士，从而让我们共同建设一个更加和谐且充满活力的社会。',
+              en: '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** the government **is supposed to** build more accessible pathways in public places. **On the other hand, it is advisable for** ordinary citizens **to** care for and respect disabled people **so that we can build a more harmonious and vibrant society.**',
+              zh: '归根结底，我坚信这一积极现象将会越来越普及。一方面，政府应该在公共场所修建更多无障碍通道。另一方面，建议普通市民关爱并尊重残障人士，从而让我们共同建设一个更加和谐且充满活力的社会。',
             },
           ],
-          wordCount: 204,
+          wordCount: 201,
         },
       },
       {
         id: 'material',
         label: '④ 新大纲文字材料',
         badge: '2027新大纲',
-        hint: '首段抄材料核心句 + 表态！本变体同时演示「负面话题开关（led ... to）」和「考研生亲历兜底卡（A case in point is myself）」，一箭双雕！',
+        hint: '首段抄材料核心句 + 直接表态！二三段与 ①②③ 100% 沿用同一套 5 句 + 3 句骨架，并同步示范「负面话题开关（led ... to / reduce ... weaken ... prevent）」，零额外背诵量！',
         promptMaterial: {
           type: 'excerpt',
           title: '2027 新大纲模拟样题材料节选',
@@ -242,13 +242,13 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
         outline: [
           {
             section: '首段 · 摘抄材料观点 + 表明立场（仅改这里！）',
-            sentenceHint: '2 句 · 约 42 词',
-            steps: ['Given is a simple yet enlightening excerpt 引述材料主旨', 'From my perspective 明确表态支持'],
+            sentenceHint: '2 句 · 约 39 词',
+            steps: ['Given is a simple yet enlightening excerpt 引述材料主旨', 'I strongly agree with the author\'s observation 明确表态'],
           },
           {
-            section: '二段 · 同款宏观骨架（负面开关）+ 考研生亲历兜底',
-            sentenceHint: '4 句 · 约 86 词',
-            steps: ['this viewpoint is particularly worth attention 总起', 'For one thing 负面开关（led many youngsters to）', 'For another 甩出 A case in point is myself 亲历举证'],
+            section: '二段 · 与 ① 完全同款 5 句骨架（负面极性开关）',
+            sentenceHint: '5 句 · 约 86 词',
+            steps: ['Such an observation 揭示现象 + 设问（同款骨架）', 'For one thing 负面开关（which has led ... to ...）', 'For another 对比过去 + 负面三连排比（reduce/weaken/prevent）'],
           },
           {
             section: '三段 · 与 ① 完全同款双主体建议（负面开关）',
@@ -259,19 +259,19 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
         essay: {
           paragraphs: [
             {
-              en: '**Given is a simple yet enlightening excerpt from an article, in which the author argues that** children have lost the freedom to wander outdoors and thus turn to technology to socialize, relax, and learn. **From my perspective, I strongly agree with this viewpoint.**',
-              zh: '所给是一段简短而富有启发性的文章节选，作者在文中指出，儿童已经失去了户外自由漫游的权利，因而转向科技来社交、放松和学习。在我看来，我完全赞同这一观点。',
+              en: '**Given is a simple yet enlightening excerpt from an article, in which the author argues that** children have lost the freedom to wander outdoors and thus turn to technology to socialize, relax, and learn. **I strongly agree with the author\'s observation.**',
+              zh: '所给是一段简短而富有启发性的文章节选，作者在文中指出，儿童已经失去了户外自由漫游的权利，因而转向科技来社交、放松和学习。我完全赞同作者的这一观察。',
             },
             {
-              en: '**To my understanding, this viewpoint is particularly worth attention for at least two compelling reasons.** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has led many youngsters to** rely excessively on smartphones and online platforms when outdoor space becomes limited. **For another, a case in point is myself.** **As a senior preparing for the postgraduate entrance exam, I find that** whenever I feel stressed, I tend to chat with friends or relax on my phone rather than walk outdoors with my parents.',
-              zh: '在我看来，这一观点特别值得关注，至少有两个令人信服的理由。一方面，近年来当代社会的典型特征是经济与科技的飞速发展，当户外空间受限时，这导致许多青少年过度依赖智能手机和网络平台。另一方面，一个典型的例子就是我自己。作为一名正在准备研究生入学考试的大四学生，我发现每当感到压力时，我往往更倾向于在手机上与朋友聊天或放松，而不是和父母一起去户外散步。',
+              en: '**Such an observation, apparently, reveals a noteworthy phenomenon concerning** children\'s heavy reliance on digital devices. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has led** many youngsters **to** spend too much time on smartphones when outdoor space becomes limited. **For another, compared with the past, an increasing number of people have** turned to digital platforms for daily communication and entertainment. **To be specific,** excessive screen time **can reduce their** physical exercise, **weaken their passion for** outdoor exploration, **and prevent them from** enjoying real-world interaction.',
+              zh: '显然，这一观察揭示了关于儿童严重依赖数字设备的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，当户外空间受限时，这导致许多青少年在智能手机上花费了过多时间。另一方面，与过去相比，越来越多的人转向数字平台进行日常沟通和娱乐。具体而言，过度使用屏幕会减少他们的体育锻炼，削弱他们探索户外世界的热情，并阻碍他们享受现实中的人际互动。',
             },
             {
               en: '**In the final analysis, I am convinced that this issue deserves our sustained attention.** **On the one hand,** parents and schools **are supposed to** give children more space and freedom to explore nature. **On the other hand, it is advisable for** young people **to** use digital technology in a rational way **so that we can build a more harmonious and vibrant society.**',
               zh: '归根结底，我坚信这一问题值得我们持续关注。一方面，家长和学校应该给予孩子更多探索自然的空间和自由。另一方面，建议年轻人以理性的方式使用数字科技，从而让我们共同建设一个更加和谐且充满活力的社会。',
             },
           ],
-          wordCount: 197,
+          wordCount: 202,
         },
       },
     ],
@@ -287,6 +287,10 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
       {
         en: '【王无术解释大法 + 上位词兜底】不会拼扫地机器人/家电 → household appliances；不会拼露营骑行 → outdoor activities；不会拼好奇心 → the desire to learn new things；不会拼孝顺 → being kind to parents。',
         zh: '【考场防卡壳铁律】绝不硬憋生僻长词！用简单且零语法错的上位词或大白话短语解释，得分远高于拼错的高级词。',
+      },
+      {
+        en: '【考场忘词急救卡（直接复用 small-02）】**Moreover, a case in point is myself. As a senior preparing for the postgraduate entrance exam, I find that** [用最简单的话写 1 句自己与主题的亲历感受].',
+        zh: '万一考场写到第二段第二条原因时突然卡壳，直接用这句亲历举证替换 For another 两句（注意用 Moreover 自然衔接，不要在前面写 two reasons，逻辑 100% 自洽）。',
       },
       {
         en: '**By contrast,** [第3名] **stands at** [Z%]. / **By contrast,** [C], [D], **and** [E] **stand at** [X%], [Y%], **and** [Z%] **respectively.**',
@@ -307,7 +311,7 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
       '【小作文只背这 1 篇！（且 90% 复用你已默写 100 分的 small-01~07 原句）】点击下方「格式切换」一键看清：书信、通知、会议纪要全部同源，只需切换格式头尾和 1 个视角主语！',
     promptMaterial: { type: 'none' },
     topicAnalysis:
-      '★ 极简小作文铁律（彻底合并书信、通知、会议纪要）：\n1. 先看收件人确定格式与视角：写给好友/个人 = 书信视角（`Dear Jack, ... I am writing ... Best wishes, Li Ming`）；面向全体大众 = 通知视角（居中 `Notice` + 右上日期 + `This notice is for the purpose of ... The Students\' Union`）；记录会议 = 会议纪要（`Minutes / Date / Venue / Attendees` + 客观过去时 + `Recorded by: Li Ming`）。\n2. 抄题大法：第一段和二段的核心主题直接抄题干现成英文短语（谜底就在谜面上），绝不自造生僻词。\n3. 为什么绝不套“学生活动中心 + 《统计学》期刊”？因为 2024/2025/2026 英二连续三年考写给好友的真实生活邮件（旅游视频/短剧/古镇调研），硬扯《统计学》期刊会答非所问！用本模板的「具体细节/建议 + 三连排比积极意义」，任何邮件都能自然扣题、稳拿 8+/10 分！',
+      '★ 极简小作文铁律（实话实说：头尾+连接词+排比通用，二段按题干 4 选 2 乐高拼装）：\n1. 先看收件人确定格式与视角：好友/个人 = 书信（`Dear Jack, ... I am writing ... Yours, Li Ming`）；面向大众 = 通知（居中 `Notice` + 日期 + `This notice is ... The Students\' Union`）；会议记录 = 纪要（`Minutes / Date / Venue / Attendees` + 客观过去时 + `Recorded by: Li Ming`）。\n2. 考场二段别死搬活动模板：遇到「邀请/介绍/通知（如 2025 短剧）」直接套下方主文；遇到「2026 回信谈感受+提问」或「2024 调研计划/提建议」，直接把二段第 1–2 句替换成底部「高分替换表达」里的对应积木（100% 都是你 small-01~07 背过的熟句），确保要点全覆盖、稳拿 8+/10 分！\n3. 抄题大法：第一段和二段的核心主题直接抄题干现成英文短语（谜底就在谜面上），绝不自造生僻词。',
     outline: [
       {
         section: '首段 · 寒暄 + 抄题点明目的（随格式秒切视角）',
@@ -359,7 +363,7 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
         id: 'letter',
         label: '① 书信 / 邮件（默认）',
         badge: '24/25/26连考',
-        hint: '覆盖邀请、介绍、建议、感谢、回复好友等所有邮件题！写给好友落款用 Yours, / Best wishes,；写给官方/陌生人用 Yours sincerely,。',
+        hint: '主文示范 2025「活动邀请/介绍」；若考 2026「谈感受+提问」或 2024「调研计划/建议」，头尾与三连排比不变，只需把二段第 1–2 句换成下方「4选2 积木替换句」！写好友用 Yours, / Best wishes,；官方用 Yours sincerely,。',
         essay: {
           salutation: 'Dear John,',
           paragraphs: [
@@ -484,6 +488,10 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
       {
         en: '【书信回信开场】**It is so great to** hear from you / hear that **[直接抄题干事件]**.（道歉/安慰换 **I am deeply sorry to**）',
         zh: '主动发信用 I hope everything is going well with you；回复来信用 It is so great to hear from you，绝不写反！',
+      },
+      {
+        en: '【熟句保底提醒】`in the Center of Students\' Activities` 是你 small-01 默写 100 分的原书熟句，考研阅卷零扣分，直接沿用无需推翻；若想写更短也可换 `in the Student Activity Center`。',
+        zh: '考前 9 天优先保护已经刻进肌肉记忆的熟句，不为了微小语体差异增加背诵负担。',
       },
       {
         en: '【纪要单复数提醒】单数主语（如 wasting food）配 **is particularly worth attention**；复数主语（如 these issues）改 **are**。',

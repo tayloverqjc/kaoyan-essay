@@ -15,9 +15,9 @@ interface ExamSimViewProps {
 const SKELETON_PATTERNS = [
   { label: '图表/表格/材料引入', re: /\b(given is|given are|illustrat|table|chart|graph|excerpt|clearly)\b/i },
   { label: '趋势/占比精准表达', re: /\b(ranks first|tops the list|stands? at|followed (?:closely )?by|doubled|percentage points|fluctuated|steadily|sharply|accelerated|respectively)\b/i },
-  { label: '联系主旨与设问过渡', re: /\b(associated with|noteworthy trend|reflects?|phenomenon|accounts for|what resulted in|compelling reasons)\b/i },
-  { label: '双引擎原因/亲历/排比', re: /\b(for one thing|for another|characterized by|compared with|a case in point|inspire|to begin with|in addition|moreover|deeply impressed)\b/i },
-  { label: '高分总结与双主体建议', re: /\b(in the final analysis|to my understanding|supposed to|advisable for|looking forward to|for the purpose of|harmonious and vibrant)\b/i },
+  { label: '揭示现象与设问过渡', re: /\b(associated with|noteworthy (?:phenomenon|trend)|reveals?|reflects?|phenomenon|accounts for|what resulted in)\b/i },
+  { label: '双引擎原因/亲历/排比', re: /\b(for one thing|for another|characterized by|compared with|a case in point|inspire|weaken|to begin with|in addition|moreover|deeply impressed)\b/i },
+  { label: '高分总结与双主体建议', re: /\b(in the final analysis|increasingly widespread|sustained attention|supposed to|advisable for|looking forward to|for the purpose of|harmonious and vibrant)\b/i },
 ];
 
 export const ExamSimView: React.FC<ExamSimViewProps> = ({
@@ -28,6 +28,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
 }) => {
   const [subTab, setSubTab] = React.useState<'sim' | 'real' | 'weak'>('real');
   const [essayId, setEssayId] = React.useState<string>(dataset.essays[0]?.id || 'tpl-big');
+  const [simVariantId, setSimVariantId] = React.useState<string>('');
   const [realId, setRealId] = React.useState<string>(REAL_PAST_EXAMS[0].id);
   const [showCheatSheet, setShowCheatSheet] = React.useState(false);
 
@@ -42,6 +43,20 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     () => dataset.essays.find((e) => e.id === essayId) || dataset.essays[0],
     [dataset.essays, essayId]
   );
+
+  const activeSimVariant = React.useMemo(() => {
+    if (!selectedEssay.variants || selectedEssay.variants.length === 0) return null;
+    return selectedEssay.variants.find((v) => v.id === simVariantId) || selectedEssay.variants[0];
+  }, [selectedEssay.variants, simVariantId]);
+
+  const effectiveSimEssay = activeSimVariant?.essay || selectedEssay.essay;
+  const effectiveSimPromptMaterial = activeSimVariant?.promptMaterial || selectedEssay.promptMaterial;
+  const effectiveSimOutline = activeSimVariant?.outline || selectedEssay.outline;
+  const effectiveSimDirections = activeSimVariant?.directions || selectedEssay.directions;
+
+  React.useEffect(() => {
+    setSimVariantId(selectedEssay.variants?.[0]?.id || '');
+  }, [selectedEssay.id, selectedEssay.variants]);
 
   const selectedReal: RealExamPrompt = React.useMemo(
     () => REAL_PAST_EXAMS.find((r) => r.id === realId) || REAL_PAST_EXAMS[0],
@@ -71,7 +86,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     setRealChecked(false);
     setShowRef(false);
     setShowOutlineHint(false);
-  }, [subTab, essayId, realId, activeIsSmall]);
+  }, [subTab, essayId, simVariantId, realId, activeIsSmall]);
 
   React.useEffect(() => {
     if (!running) return;
@@ -111,7 +126,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
 
   const handleSubmitExam = () => {
     setRunning(false);
-    const fullTarget = selectedEssay.essay.paragraphs.map((p) => p.en).join(' ');
+    const fullTarget = effectiveSimEssay.paragraphs.map((p) => p.en).join(' ');
     const graded = gradeDictation(draft, fullTarget);
     setResult(graded);
     setShowRef(true);
@@ -230,21 +245,52 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
               </div>
             </div>
 
-            <p className="directions-text">{selectedEssay.directions}</p>
-            <PromptVisual material={selectedEssay.promptMaterial} essayId={selectedEssay.id} />
+            {selectedEssay.variants && selectedEssay.variants.length > 0 && activeSimVariant && (
+              <div className="variant-switcher-box" style={{ marginBottom: 14 }}>
+                <div className="variant-switcher-head">
+                  <span className="variant-switcher-title">
+                    {selectedEssay.id === 'tpl-big'
+                      ? '⚡ 选择要限时默写的首段变体（二三段完全同一套骨架）'
+                      : '⚡ 选择要限时默写的小作文格式（书信 / 通知 / 会议纪要）'}
+                  </span>
+                </div>
+                <div className="variant-pill-row" role="tablist">
+                  {selectedEssay.variants.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeSimVariant.id === v.id}
+                      className={`variant-pill ${activeSimVariant.id === v.id ? 'active' : ''}`}
+                      onClick={() => setSimVariantId(v.id)}
+                    >
+                      <span>{v.label}</span>
+                      {v.badge && <span className="variant-pill-badge">{v.badge}</span>}
+                    </button>
+                  ))}
+                </div>
+                <p className="variant-hint">{activeSimVariant.hint}</p>
+              </div>
+            )}
 
-            {selectedEssay.outline.length > 0 && (
+            <p className="directions-text">{effectiveSimDirections}</p>
+            <PromptVisual
+              material={effectiveSimPromptMaterial}
+              essayId={`${selectedEssay.id}-${activeSimVariant?.id || 'base'}`}
+            />
+
+            {effectiveSimOutline.length > 0 && (
               <div style={{ marginTop: 14 }}>
                 <button
                   type="button"
                   className="text-link-btn"
                   onClick={() => setShowOutlineHint((v) => !v)}
                 >
-                  {showOutlineHint ? '隐藏快速构思提示' : '卡壳了？查看石雷鹏快速构思路线'}
+                  {showOutlineHint ? '隐藏快速构思提示' : '卡壳了？查看快速构思路线'}
                 </button>
                 {showOutlineHint && (
                   <div className="outline-list" style={{ marginTop: 8 }}>
-                    {selectedEssay.outline.map((sec) => (
+                    {effectiveSimOutline.map((sec) => (
                       <div key={sec.section} className="outline-row">
                         <span className="outline-sec">{sec.section}</span>
                         <span className="outline-steps">{sec.steps.join(' → ')}</span>
@@ -257,7 +303,11 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
 
             <textarea
               className="exam-textarea"
-              placeholder="在此开始考场限时写作（输入即自动开始计时）..."
+              placeholder={
+                activeIsSmall
+                  ? '在此开始限时默写正文（交卷后右侧会同步对照书信称呼/Notice/Minutes 格式头与落款，输入即自动计时）...'
+                  : '在此开始考场限时写作（输入即自动开始计时）...'
+              }
               value={draft}
               onChange={(e) => {
                 if (!running && e.target.value.length > 0 && !result) setRunning(true);
@@ -331,9 +381,53 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                 {showRef && (
                   <div style={{ borderTop: result ? '1px solid var(--border)' : 'none', paddingTop: result ? 18 : 0 }}>
                     <h3 style={{ margin: '0 0 12px', fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
-                      石雷鹏参考范文（蓝色为必拿功能句）
+                      {selectedEssay.category === 'template'
+                        ? `通用模板参考对照${activeSimVariant ? ` · ${activeSimVariant.label}` : ''}（蓝色为必拿骨架）`
+                        : '石雷鹏参考范文（蓝色为必拿功能句）'}
                     </h3>
-                    {selectedEssay.essay.paragraphs.map((p, pi) => (
+                    {(effectiveSimEssay.title ||
+                      effectiveSimEssay.date ||
+                      effectiveSimEssay.salutation ||
+                      (effectiveSimEssay.metaLines && effectiveSimEssay.metaLines.length > 0)) && (
+                      <div
+                        style={{
+                          marginBottom: 14,
+                          padding: '10px 12px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--accent-soft)',
+                          border: '1px solid var(--border)',
+                        }}
+                      >
+                        <div style={{ fontSize: '0.75rem', color: 'var(--accent)', fontWeight: 700, marginBottom: 6 }}>
+                          格式核对（小作文格式占 1–2 分，手写千万别漏！）
+                        </div>
+                        {effectiveSimEssay.title && (
+                          <div className="essay-doc-title" style={{ marginBottom: 4, fontSize: '1rem' }}>
+                            {effectiveSimEssay.title}
+                          </div>
+                        )}
+                        {effectiveSimEssay.date && (
+                          <div className="essay-doc-date" style={{ marginBottom: 4, fontSize: '0.9rem' }}>
+                            {effectiveSimEssay.date}
+                          </div>
+                        )}
+                        {effectiveSimEssay.salutation && (
+                          <div className="essay-doc-salutation" style={{ marginBottom: 4, fontSize: '0.95rem' }}>
+                            {effectiveSimEssay.salutation}
+                          </div>
+                        )}
+                        {effectiveSimEssay.metaLines && effectiveSimEssay.metaLines.length > 0 && (
+                          <div className="essay-meta-lines" style={{ margin: 0, fontSize: '0.9rem' }}>
+                            {effectiveSimEssay.metaLines.map((line, idx) => (
+                              <p key={idx} style={{ margin: '2px 0' }}>
+                                {line.en}
+                              </p>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {effectiveSimEssay.paragraphs.map((p, pi) => (
                       <p key={pi} className="essay-prose" style={{ fontSize: 'var(--text-body)', marginBottom: 14 }}>
                         {parseBoldSegments(p.en).map((seg, si) =>
                           seg.isFunctional ? (
@@ -346,6 +440,12 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                         )}
                       </p>
                     ))}
+                    {(effectiveSimEssay.closing || effectiveSimEssay.signature) && (
+                      <div className="essay-doc-signoff" style={{ marginTop: 10 }}>
+                        {effectiveSimEssay.closing && <div>{effectiveSimEssay.closing}</div>}
+                        {effectiveSimEssay.signature && <div>{effectiveSimEssay.signature}</div>}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -466,8 +566,8 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                   <>
                     <p><strong>首段（静态/多选）：</strong>Given is a bar/pie chart, clearly illustrating [标题]. Overall, [A] ranks first at [X%], followed closely by [B] at [Y%]. By contrast, [C] and [D] stand at [Z%] and [W%] respectively.</p>
                     <p><strong>首段（动态/表格）：</strong>Given is a line chart/table, clearly illustrating the striking changes in [主题] from [年1] to [年2]. During this period, [A] rose steadily / more than doubled from [X] to [Y].</p>
-                    <p><strong>二段（直接默写）：</strong>Such statistics, apparently, reflect a noteworthy trend concerning [主题] in contemporary society. Then, what accounts for this phenomenon? For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled [群体] to [动作]. For another, compared with the past, an increasing number of people have realized the significance of [主题]. To be specific, [主题] can bring them [好处1], inspire their passion for [对象], and help them [好处2].</p>
-                    <p><strong>三段（双主体建议）：</strong>In the final analysis, I am convinced that this encouraging trend is bound to continue. On the one hand, [主体A] are/is supposed to [动作A]. On the other hand, it is advisable for [主体B] to [动作B] so that we can build a more harmonious and vibrant society.</p>
+                    <p><strong>二段（静/动态全通杀默写）：</strong>Such statistics, apparently, reveal a noteworthy phenomenon concerning [主题]. Then, what accounts for it? For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled [群体] to [动作]. For another, compared with the past, an increasing number of people have realized the significance of [主题]. To be specific, [主题] can bring them [好处1], inspire their passion for [对象], and help them [好处2].</p>
+                    <p><strong>三段（双主体建议）：</strong>In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread. On the one hand, [主体A] are/is supposed to [动作A]. On the other hand, it is advisable for [主体B] to [动作B] so that we can build a more harmonious and vibrant society.</p>
                   </>
                 ) : (
                   <>
