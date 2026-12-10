@@ -102,13 +102,37 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   const [revealedRecallParas, setRevealedRecallParas] = React.useState<Record<number, boolean>>({});
   const [dictationDrafts, setDictationDrafts] = React.useState<Record<number, string>>({});
   const [dictationResults, setDictationResults] = React.useState<Record<number, DictationResult>>({});
+  const [activeVariantId, setActiveVariantId] = React.useState<string>('');
 
   const essay: EssayItem = React.useMemo(
     () => dataset.essays.find((e) => e.id === selectedEssayId) || dataset.essays[0],
     [dataset.essays, selectedEssayId]
   );
 
+  const activeVariant = React.useMemo(() => {
+    if (!essay.variants || essay.variants.length === 0) return null;
+    return essay.variants.find((v) => v.id === activeVariantId) || essay.variants[0];
+  }, [essay.variants, activeVariantId]);
+
+  const effectiveEssayBody = activeVariant?.essay || essay.essay;
+  const effectivePromptMaterial = activeVariant?.promptMaterial || essay.promptMaterial;
+  const effectiveOutline = activeVariant?.outline || essay.outline;
+  const effectiveDirections = activeVariant?.directions || essay.directions;
+  const effectiveEssayForPrint: EssayItem = React.useMemo(
+    () =>
+      activeVariant
+        ? {
+            ...essay,
+            title: `${essay.title} · ${activeVariant.label}`,
+            outline: effectiveOutline,
+            essay: effectiveEssayBody,
+          }
+        : essay,
+    [essay, activeVariant, effectiveOutline, effectiveEssayBody]
+  );
+
   React.useEffect(() => {
+    setActiveVariantId(essay.variants?.[0]?.id || '');
     setRevealedCloze({});
     setPeekedWords({});
     setRevealedRecallParas({});
@@ -116,7 +140,17 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
     setDictationResults({});
     setMaskedSentences({});
     setPeekedVocab({});
-  }, [essay.id]);
+  }, [essay.id, essay.variants]);
+
+  const handleSwitchVariant = (vid: string) => {
+    setActiveVariantId(vid);
+    setRevealedCloze({});
+    setPeekedWords({});
+    setRevealedRecallParas({});
+    setDictationDrafts({});
+    setDictationResults({});
+    setMaskedSentences({});
+  };
 
   const filteredEssays = React.useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -144,8 +178,8 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   }, [essay.vocab]);
 
   const trapWords = React.useMemo(
-    () => extractEssayTrapWords(essay.essay.paragraphs, essay.vocab),
-    [essay.essay.paragraphs, essay.vocab]
+    () => extractEssayTrapWords(effectiveEssayBody.paragraphs, essay.vocab),
+    [effectiveEssayBody.paragraphs, essay.vocab]
   );
 
   const progress = state.essayProgress[essay.id] || {
@@ -191,11 +225,12 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   const activeModeObj = MODES.find((m) => m.id === memoryMode) || MODES[0];
 
   const isTemplate = essay.category === 'template';
-  const isSmallType = essay.category === 'small' || essay.id.startsWith('tpl-small-');
+  const isSmallType =
+    essay.category === 'small' || essay.id === 'tpl-small' || essay.id.startsWith('tpl-small-');
 
   const categoryText =
     essay.category === 'template'
-      ? `独属通用模板 ${String(essay.number).padStart(2, '0')}`
+      ? `独属唯一模板 ${String(essay.number).padStart(2, '0')}`
       : essay.category === 'small'
       ? `小作文 ${String(essay.number).padStart(2, '0')}`
       : essay.category === 'big'
@@ -509,7 +544,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
             if (!list.length) return null;
             const label =
               cat === 'template'
-                ? `★ 考前9天 · 独属通用模板（${list.length} 篇）`
+                ? `★ 唯一通用模板（仅 ${list.length} 篇：大+小）`
                 : cat === 'small'
                 ? '第一章 · 小作文（10 篇）'
                 : cat === 'big'
@@ -591,11 +626,11 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
           <header className="study-header">
             <div>
               {isTemplate && (
-                <span className="template-badge">考前9天 · 独属通用默写模板</span>
+                <span className="template-badge">考前9天 · 唯一通用默写模板（全题型 1 篇通杀）</span>
               )}
               <h1 className="study-title">{essay.title}</h1>
               <p className="study-meta-line tabular-nums">
-                {categoryText} · {essay.subtype} · {essay.essay.wordCount || 150} 词
+                {categoryText} · {essay.subtype} · {effectiveEssayBody.wordCount || 150} 词
                 {essay.bookPageStart ? ` · 原书第 ${essay.bookPageStart} 页` : ''}
                 {essay.isNewSyllabus ? ' · 2027 考纲重点题型' : ''}
               </p>
@@ -647,6 +682,35 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
             })}
           </div>
 
+          {/* Variant Switcher for Universal Templates (e.g. 4 Openings / 3 Formats) */}
+          {essay.variants && essay.variants.length > 0 && activeVariant && (
+            <section className="variant-switcher-box no-print" aria-label="首段或格式变体一键切换">
+              <div className="variant-switcher-head">
+                <span className="variant-switcher-title">
+                  {essay.id === 'tpl-big'
+                    ? '⚡ 首段微开头 4 选 1（切换只改第 1 段，二三段永远锁死同一套默写！）'
+                    : '⚡ 小作文格式 3 选 1（书信与通知共用同款正文，纪要 4 句速背）'}
+                </span>
+              </div>
+              <div className="variant-pill-row" role="tablist">
+                {essay.variants.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeVariant.id === v.id}
+                    className={`variant-pill ${activeVariant.id === v.id ? 'active' : ''}`}
+                    onClick={() => handleSwitchVariant(v.id)}
+                  >
+                    <span>{v.label}</span>
+                    {v.badge && <span className="variant-pill-badge">{v.badge}</span>}
+                  </button>
+                ))}
+              </div>
+              <p className="variant-hint">{activeVariant.hint}</p>
+            </section>
+          )}
+
           {/* Prompt & Visuals */}
           <section className="prompt-section">
             <div className="section-toggle-row">
@@ -662,8 +726,11 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
             </div>
             {showPrompt && (
               <>
-                <p className="directions-text">{essay.directions}</p>
-                <PromptVisual material={essay.promptMaterial} essayId={essay.id} />
+                <p className="directions-text">{effectiveDirections}</p>
+                <PromptVisual
+                  material={effectivePromptMaterial}
+                  essayId={`${essay.id}-${activeVariant?.id || 'default'}`}
+                />
                 {essay.topicAnalysis && (
                   <div style={{ marginTop: 16 }}>
                     <h3 style={{ margin: '0 0 6px', fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
@@ -687,7 +754,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
           </section>
 
           {/* Cognitive Scaffold: Outline + Vocab Preview */}
-          {(essay.outline.length > 0 || essay.vocab.length > 0) && (
+          {(effectiveOutline.length > 0 || essay.vocab.length > 0) && (
             <section className="prompt-section">
               <div className="section-toggle-row">
                 <h2 className="subsection-heading">快速构思与词汇预习</h2>
@@ -702,13 +769,13 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
               </div>
               {showScaffold && (
                 <div className="scaffold-grid" style={{ padding: '6px 0 0', borderBottom: 'none' }}>
-                  {essay.outline.length > 0 && (
+                  {effectiveOutline.length > 0 && (
                     <div>
                       <h3 style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--ink-muted)' }}>
                         段落逻辑块（背诵锚点）
                       </h3>
                       <div className="outline-list">
-                        {essay.outline.map((sec) => (
+                        {effectiveOutline.map((sec) => (
                           <div key={sec.section} className="outline-row">
                             <span className="outline-sec">
                               {sec.section}
@@ -900,22 +967,22 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
 
           {/* Essay Reading & Memorization Canvas */}
           <div className="essay-canvas">
-            {essay.essay.title && <div className="essay-doc-title">{essay.essay.title}</div>}
-            {essay.essay.date && <div className="essay-doc-date">{essay.essay.date}</div>}
-            {essay.essay.salutation && (
-              <div className="essay-doc-salutation">{essay.essay.salutation}</div>
+            {effectiveEssayBody.title && <div className="essay-doc-title">{effectiveEssayBody.title}</div>}
+            {effectiveEssayBody.date && <div className="essay-doc-date">{effectiveEssayBody.date}</div>}
+            {effectiveEssayBody.salutation && (
+              <div className="essay-doc-salutation">{effectiveEssayBody.salutation}</div>
             )}
-            {essay.essay.metaLines && essay.essay.metaLines.length > 0 && (
+            {effectiveEssayBody.metaLines && effectiveEssayBody.metaLines.length > 0 && (
               <div className="essay-meta-lines">
-                {essay.essay.metaLines.map((line, idx) => (
+                {effectiveEssayBody.metaLines.map((line, idx) => (
                   <p key={idx}>{line.en}</p>
                 ))}
               </div>
             )}
 
-            {essay.essay.paragraphs.map((para, pi) => {
-              const outlineMatch = essay.outline[pi];
-              const weakId = `${essay.id}-p${pi}`;
+            {effectiveEssayBody.paragraphs.map((para, pi) => {
+              const outlineMatch = effectiveOutline[pi];
+              const weakId = `${essay.id}-${activeVariant?.id ? activeVariant.id + '-' : ''}p${pi}`;
               const isWeak = state.weakSentences.some((w) => w.id === weakId);
               const sentCount = alignParagraphSentences(para.en, para.zh).length;
               const allParaMasked =
@@ -949,7 +1016,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                         onClick={() =>
                           onToggleWeak(
                             weakId,
-                            `${categoryText} 第 ${pi + 1} 段 · ${essay.title}`,
+                            `${categoryText}${activeVariant ? ` (${activeVariant.label})` : ''} 第 ${pi + 1} 段 · ${essay.title}`,
                             para.en,
                             para.zh
                           )
@@ -970,9 +1037,9 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
               );
             })}
 
-            {essay.essay.closing && <div className="essay-doc-closing">{essay.essay.closing}</div>}
-            {essay.essay.signature && (
-              <div className="essay-doc-signature">{essay.essay.signature}</div>
+            {effectiveEssayBody.closing && <div className="essay-doc-closing">{effectiveEssayBody.closing}</div>}
+            {effectiveEssayBody.signature && (
+              <div className="essay-doc-signature">{effectiveEssayBody.signature}</div>
             )}
           </div>
 
@@ -1069,7 +1136,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
       {/* A4 Print Worksheet Modal */}
       {showPrintModal && (
         <PrintWorksheet
-          essay={essay}
+          essay={effectiveEssayForPrint}
           trapWords={trapWords}
           onClose={() => setShowPrintModal(false)}
         />

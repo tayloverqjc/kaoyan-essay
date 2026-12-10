@@ -27,7 +27,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
   onRemoveWeak,
 }) => {
   const [subTab, setSubTab] = React.useState<'sim' | 'real' | 'weak'>('real');
-  const [essayId, setEssayId] = React.useState<string>(dataset.essays[0]?.id || 'tpl-big-01');
+  const [essayId, setEssayId] = React.useState<string>(dataset.essays[0]?.id || 'tpl-big');
   const [realId, setRealId] = React.useState<string>(REAL_PAST_EXAMS[0].id);
   const [showCheatSheet, setShowCheatSheet] = React.useState(false);
 
@@ -51,7 +51,9 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
   const activeIsSmall =
     subTab === 'real'
       ? selectedReal.category === 'small'
-      : selectedEssay.category === 'small' || selectedEssay.id.startsWith('tpl-small-');
+      : selectedEssay.category === 'small' ||
+        selectedEssay.id === 'tpl-small' ||
+        selectedEssay.id.startsWith('tpl-small-');
   const defaultSeconds = activeIsSmall ? 15 * 60 : 25 * 60;
   const [secondsLeft, setSecondsLeft] = React.useState(defaultSeconds);
   const [running, setRunning] = React.useState(false);
@@ -169,7 +171,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                   onChange={(e) => setEssayId(e.target.value)}
                   style={{ maxWidth: '100%', width: 'min(340px, 100%)' }}
                 >
-                  <optgroup label="★ 考前9天 · 独属通用模板">
+                  <optgroup label="★ 唯一通用模板（仅 2 篇：大+小）">
                     {dataset.essays
                       .filter((i) => i.category === 'template')
                       .map((item) => (

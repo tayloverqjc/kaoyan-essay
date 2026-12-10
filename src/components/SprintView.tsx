@@ -122,7 +122,7 @@ export const SprintView: React.FC<SprintViewProps> = ({
               onClick={() => onOpenEssay(templateEssays[0].id, 'study')}
             >
               <Zap size={16} />
-              直奔独属通用模板（大作文母版 ①）
+              直奔大作文唯一通用模板
             </button>
           )}
           {todayEssays.length > 0 && (
@@ -143,9 +143,9 @@ export const SprintView: React.FC<SprintViewProps> = ({
         <section className="sheet template-hero-sheet">
           <div className="day-strip-header" style={{ marginBottom: 10 }}>
             <div>
-              <span className="template-badge">考前 9 天主战场 · 写完首段直接默写</span>
+              <span className="template-badge">考前 9 天主战场 · 真正只需背这 2 篇！</span>
               <h2 className="sheet-section-title" style={{ margin: '6px 0 0', fontSize: '1.125rem' }}>
-                独属极简通用默写模板（{masteredTemplateCount} / {templateEssays.length} 篇已滚瓜烂熟）
+                独属唯一通用默写模板（大作文 1 篇 + 小作文 1 篇 · 已掌握 {masteredTemplateCount} / {templateEssays.length}）
               </h2>
             </div>
             <button
@@ -158,10 +158,10 @@ export const SprintView: React.FC<SprintViewProps> = ({
             </button>
           </div>
           <p className="mission-meta" style={{ margin: '0 0 14px', maxWidth: '72ch' }}>
-            大作文不再硬背 10 篇：先背死「通01 静态/多选柱图母版」（一次性拿走 85% 通用二三段），再补「通02–04」的 3 个微开头与「通07」4 句会议纪要，直接闭眼默写套全部真题。
+            彻底干碎背诵内耗：大作文只需背死 1 套二三段 + 顶部一键切换 4 种超短首段（静态表/动态表/图画/新大纲材料）；小作文只需背 1 套通用骨架 + 一键切换 3 种格式（书信/通知/会议纪要）。
           </p>
 
-          <div className="template-card-grid">
+          <div className="template-card-grid two-col">
             {templateEssays.map((tpl) => {
               const prog = state.essayProgress[tpl.id];
               const lvl = prog?.level || 'unseen';

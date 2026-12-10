@@ -93,6 +93,17 @@ export interface SentencePair {
   zh: string;
 }
 
+export interface EssayVariant {
+  id: string;
+  label: string;
+  badge?: string;
+  hint: string;
+  promptMaterial?: PromptMaterial;
+  directions?: string;
+  outline?: OutlineSection[];
+  essay: EssayBody;
+}
+
 export interface EssayItem {
   id: string;
   category: EssayCategory;
@@ -109,6 +120,7 @@ export interface EssayItem {
   outline: OutlineSection[];
   vocab: VocabItem[];
   essay: EssayBody;
+  variants?: EssayVariant[];
   extraExpressionsIntro?: string;
   extraExpressions: ExpressionPair[];
   goodSentences: SentencePair[];

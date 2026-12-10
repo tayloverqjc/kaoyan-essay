@@ -2429,6 +2429,81 @@ button {
   gap: 12px;
 }
 
+.template-card-grid.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.variant-switcher-box {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-subtle);
+}
+
+.variant-switcher-head {
+  margin-bottom: 10px;
+}
+
+.variant-switcher-title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.variant-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.variant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: all 150ms var(--ease-out);
+}
+
+.variant-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.variant-pill.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.variant-pill-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.variant-pill.active .variant-pill-badge {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+.variant-hint {
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
 .template-mini-card {
   display: flex;
   flex-direction: column;
@@ -2533,7 +2608,8 @@ button {
 }
 
 @media (max-width: 760px) {
-  .template-card-grid {
+  .template-card-grid,
+  .template-card-grid.two-col {
     grid-template-columns: 1fr;
   }
 }
