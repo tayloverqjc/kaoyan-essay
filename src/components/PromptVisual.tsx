@@ -400,6 +400,14 @@ export const PromptVisual: React.FC<PromptVisualProps> = ({ material, essayId })
         </figure>
       )}
 
+      {material.type === 'picture' && !pictureSrc && material.pictureDescription && (
+        <div className="excerpt-box">
+          <p className="excerpt-en" style={{ fontStyle: 'normal' }}>
+            {material.pictureDescription}
+          </p>
+        </div>
+      )}
+
       {material.type === 'picture_and_chart' && (
         <div className="combo-visual-grid">
           {pictureSrc && (

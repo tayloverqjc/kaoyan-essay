@@ -2607,6 +2607,100 @@ button {
   color: var(--accent-ink);
 }
 
+/* Inline Section / Paragraph Local Slot Switchers */
+.inline-slot-bar {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg);
+}
+
+.inline-slot-bar.format-shell {
+  margin-bottom: 16px;
+  border-style: solid;
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.inline-slot-bar.subtle {
+  padding: 6px 10px;
+  background-color: transparent;
+}
+
+.inline-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.inline-slot-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+.inline-slot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 140ms var(--ease-out);
+}
+
+.inline-slot-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.inline-slot-pill.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.inline-slot-badge {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.inline-slot-pill.active .inline-slot-badge {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+
+.inline-slot-hint {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.inline-slot-bar.format-shell .inline-slot-hint {
+  color: var(--ink-secondary);
+}
+
 @media (max-width: 760px) {
   .template-card-grid,
   .template-card-grid.two-col {

@@ -93,15 +93,63 @@ export interface SentencePair {
   zh: string;
 }
 
-export interface EssayVariant {
+export interface ParagraphSlotOption {
   id: string;
   label: string;
   badge?: string;
   hint: string;
-  promptMaterial?: PromptMaterial;
-  directions?: string;
-  outline?: OutlineSection[];
-  essay: EssayBody;
+  paragraph: EssayParagraph;
+  promptMaterial: PromptMaterial;
+  outlineSection: OutlineSection;
+}
+
+export interface PolaritySlotOption {
+  id: 'positive' | 'negative';
+  label: string;
+  hint: string;
+  p2: EssayParagraph;
+  p3: EssayParagraph;
+  outlineP2: OutlineSection;
+  outlineP3: OutlineSection;
+}
+
+export interface SmallFormatOption {
+  id: 'letter' | 'notice' | 'minutes';
+  label: string;
+  badge?: string;
+  hint: string;
+  /** When true (e.g. Minutes), locks all 3 paragraphs to fullEssay */
+  locksBody?: boolean;
+  title?: string;
+  date?: string;
+  salutation?: string;
+  metaLines?: MetaLine[];
+  p1Override?: EssayParagraph;
+  p3Override?: EssayParagraph;
+  outlineP1?: OutlineSection;
+  outlineP3?: OutlineSection;
+  closing?: string;
+  signature?: string;
+  fullEssay?: EssayBody;
+  fullOutline?: OutlineSection[];
+}
+
+export interface SmallBodyBlockOption {
+  id: string;
+  label: string;
+  badge?: string;
+  hint: string;
+  p1Letter: EssayParagraph;
+  p2: EssayParagraph;
+  outlineP2: OutlineSection;
+}
+
+export interface TemplateInteractiveConfig {
+  kind: 'big' | 'small';
+  p1Options?: ParagraphSlotOption[];
+  polarityOptions?: PolaritySlotOption[];
+  formatOptions?: SmallFormatOption[];
+  bodyBlockOptions?: SmallBodyBlockOption[];
 }
 
 export interface EssayItem {
@@ -120,7 +168,7 @@ export interface EssayItem {
   outline: OutlineSection[];
   vocab: VocabItem[];
   essay: EssayBody;
-  variants?: EssayVariant[];
+  templateConfig?: TemplateInteractiveConfig;
   extraExpressionsIntro?: string;
   extraExpressions: ExpressionPair[];
   goodSentences: SentencePair[];

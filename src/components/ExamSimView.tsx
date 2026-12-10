@@ -4,6 +4,11 @@ import { CourseDataset, EssayItem, UserState } from '../types';
 import { DictationResult, gradeDictation, parseBoldSegments, stripBold } from '../utils/textParser';
 import { REAL_PAST_EXAMS, RealExamPrompt } from '../data/boosterPack';
 import { PromptVisual } from './PromptVisual';
+import {
+  DEFAULT_TEMPLATE_SELECTION,
+  TemplateSelectionState,
+  resolveTemplateView,
+} from '../utils/templateResolver';
 
 interface ExamSimViewProps {
   dataset: CourseDataset;
@@ -13,11 +18,11 @@ interface ExamSimViewProps {
 }
 
 const SKELETON_PATTERNS = [
-  { label: '图表/表格/材料引入', re: /\b(given is|given are|illustrat|table|chart|graph|excerpt|clearly)\b/i },
+  { label: '图表/表格/材料引入', re: /\b(given is|given are|illustrat|table|chart|graph|drawing|excerpt|clearly)\b/i },
   { label: '趋势/占比精准表达', re: /\b(ranks first|tops the list|stands? at|followed (?:closely )?by|doubled|percentage points|fluctuated|steadily|sharply|accelerated|respectively)\b/i },
-  { label: '揭示现象与设问过渡', re: /\b(associated with|noteworthy (?:phenomenon|trend)|reveals?|reflects?|phenomenon|accounts for|what resulted in)\b/i },
-  { label: '双引擎原因/亲历/排比', re: /\b(for one thing|for another|characterized by|compared with|a case in point|inspire|weaken|to begin with|in addition|moreover|deeply impressed)\b/i },
-  { label: '高分总结与双主体建议', re: /\b(in the final analysis|increasingly widespread|sustained attention|supposed to|advisable for|looking forward to|for the purpose of|harmonious and vibrant)\b/i },
+  { label: '揭示现象与设问过渡', re: /\b(what is presented above|associated with|noteworthy (?:phenomenon|trend)|reveals?|reflects?|phenomenon|accounts for|what resulted in)\b/i },
+  { label: '零造句双引擎/排比', re: /\b(for one thing|for another|characterized by|solid conditions|rich choices|compared with|a case in point|arouse|overall well-being|to begin with|in addition|moreover|deeply impressed)\b/i },
+  { label: '高分总结与双主体建议', re: /\b(in the final analysis|increasingly widespread|sustained attention|supposed to|offer stronger|advisable for|active and rational efforts|looking forward to|for the purpose of|harmonious and vibrant)\b/i },
 ];
 
 export const ExamSimView: React.FC<ExamSimViewProps> = ({
@@ -28,7 +33,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
 }) => {
   const [subTab, setSubTab] = React.useState<'sim' | 'real' | 'weak'>('real');
   const [essayId, setEssayId] = React.useState<string>(dataset.essays[0]?.id || 'tpl-big');
-  const [simVariantId, setSimVariantId] = React.useState<string>('');
+  const [simSel, setSimSel] = React.useState<TemplateSelectionState>(DEFAULT_TEMPLATE_SELECTION);
   const [realId, setRealId] = React.useState<string>(REAL_PAST_EXAMS[0].id);
   const [showCheatSheet, setShowCheatSheet] = React.useState(false);
 
@@ -44,19 +49,18 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     [dataset.essays, essayId]
   );
 
-  const activeSimVariant = React.useMemo(() => {
-    if (!selectedEssay.variants || selectedEssay.variants.length === 0) return null;
-    return selectedEssay.variants.find((v) => v.id === simVariantId) || selectedEssay.variants[0];
-  }, [selectedEssay.variants, simVariantId]);
-
-  const effectiveSimEssay = activeSimVariant?.essay || selectedEssay.essay;
-  const effectiveSimPromptMaterial = activeSimVariant?.promptMaterial || selectedEssay.promptMaterial;
-  const effectiveSimOutline = activeSimVariant?.outline || selectedEssay.outline;
-  const effectiveSimDirections = activeSimVariant?.directions || selectedEssay.directions;
+  const resolvedSimView = React.useMemo(
+    () => resolveTemplateView(selectedEssay, simSel),
+    [selectedEssay, simSel]
+  );
+  const effectiveSimEssay = resolvedSimView.essayBody;
+  const effectiveSimPromptMaterial = resolvedSimView.promptMaterial;
+  const effectiveSimOutline = resolvedSimView.outline;
+  const effectiveSimDirections = selectedEssay.directions;
 
   React.useEffect(() => {
-    setSimVariantId(selectedEssay.variants?.[0]?.id || '');
-  }, [selectedEssay.id, selectedEssay.variants]);
+    setSimSel(DEFAULT_TEMPLATE_SELECTION);
+  }, [selectedEssay.id]);
 
   const selectedReal: RealExamPrompt = React.useMemo(
     () => REAL_PAST_EXAMS.find((r) => r.id === realId) || REAL_PAST_EXAMS[0],
@@ -86,7 +90,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     setRealChecked(false);
     setShowRef(false);
     setShowOutlineHint(false);
-  }, [subTab, essayId, simVariantId, realId, activeIsSmall]);
+  }, [subTab, essayId, resolvedSimView.keySuffix, realId, activeIsSmall]);
 
   React.useEffect(() => {
     if (!running) return;
@@ -245,38 +249,105 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
               </div>
             </div>
 
-            {selectedEssay.variants && selectedEssay.variants.length > 0 && activeSimVariant && (
-              <div className="variant-switcher-box" style={{ marginBottom: 14 }}>
-                <div className="variant-switcher-head">
-                  <span className="variant-switcher-title">
-                    {selectedEssay.id === 'tpl-big'
-                      ? '⚡ 选择要限时默写的首段变体（二三段完全同一套骨架）'
-                      : '⚡ 选择要限时默写的小作文格式（书信 / 通知 / 会议纪要）'}
-                  </span>
+            {selectedEssay.templateConfig?.kind === 'big' && (
+              <div className="inline-slot-bar" style={{ marginBottom: 14 }}>
+                <div className="inline-slot-row" style={{ marginBottom: 6 }}>
+                  <span className="inline-slot-tag">首段题型：</span>
+                  <div className="inline-slot-pills" role="tablist">
+                    {(selectedEssay.templateConfig.p1Options || []).map((opt) => {
+                      const active = simSel.bigP1Id === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`inline-slot-pill ${active ? 'active' : ''}`}
+                          onClick={() => setSimSel((p) => ({ ...p, bigP1Id: opt.id }))}
+                        >
+                          <span>{opt.label}</span>
+                          {opt.badge && <span className="inline-slot-badge">{opt.badge}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="variant-pill-row" role="tablist">
-                  {selectedEssay.variants.map((v) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeSimVariant.id === v.id}
-                      className={`variant-pill ${activeSimVariant.id === v.id ? 'active' : ''}`}
-                      onClick={() => setSimVariantId(v.id)}
-                    >
-                      <span>{v.label}</span>
-                      {v.badge && <span className="variant-pill-badge">{v.badge}</span>}
-                    </button>
-                  ))}
+                <div className="inline-slot-row">
+                  <span className="inline-slot-tag">话题极性：</span>
+                  <div className="inline-slot-pills" role="tablist">
+                    {(selectedEssay.templateConfig.polarityOptions || []).map((pol) => {
+                      const active = simSel.bigPolarityId === pol.id;
+                      return (
+                        <button
+                          key={pol.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`inline-slot-pill ${active ? 'active' : ''}`}
+                          onClick={() => setSimSel((p) => ({ ...p, bigPolarityId: pol.id }))}
+                        >
+                          <span>{pol.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <p className="variant-hint">{activeSimVariant.hint}</p>
+              </div>
+            )}
+
+            {selectedEssay.templateConfig?.kind === 'small' && (
+              <div className="inline-slot-bar" style={{ marginBottom: 14 }}>
+                <div className="inline-slot-row" style={{ marginBottom: simSel.smallFormatId === 'letter' ? 6 : 0 }}>
+                  <span className="inline-slot-tag">格式外壳：</span>
+                  <div className="inline-slot-pills" role="tablist">
+                    {(selectedEssay.templateConfig.formatOptions || []).map((fmt) => {
+                      const active = simSel.smallFormatId === fmt.id;
+                      return (
+                        <button
+                          key={fmt.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`inline-slot-pill ${active ? 'active' : ''}`}
+                          onClick={() => setSimSel((p) => ({ ...p, smallFormatId: fmt.id }))}
+                        >
+                          <span>{fmt.label}</span>
+                          {fmt.badge && <span className="inline-slot-badge">{fmt.badge}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                {simSel.smallFormatId === 'letter' && (
+                  <div className="inline-slot-row">
+                    <span className="inline-slot-tag">二段指令：</span>
+                    <div className="inline-slot-pills" role="tablist">
+                      {(selectedEssay.templateConfig.bodyBlockOptions || []).map((blk) => {
+                        const active = simSel.smallBlockId === blk.id;
+                        return (
+                          <button
+                            key={blk.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            className={`inline-slot-pill ${active ? 'active' : ''}`}
+                            onClick={() => setSimSel((p) => ({ ...p, smallBlockId: blk.id }))}
+                          >
+                            <span>{blk.label}</span>
+                            {blk.badge && <span className="inline-slot-badge">{blk.badge}</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
             <p className="directions-text">{effectiveSimDirections}</p>
             <PromptVisual
               material={effectiveSimPromptMaterial}
-              essayId={`${selectedEssay.id}-${activeSimVariant?.id || 'base'}`}
+              essayId={`${selectedEssay.id}-${resolvedSimView.keySuffix}`}
             />
 
             {effectiveSimOutline.length > 0 && (
@@ -382,7 +453,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                   <div style={{ borderTop: result ? '1px solid var(--border)' : 'none', paddingTop: result ? 18 : 0 }}>
                     <h3 style={{ margin: '0 0 12px', fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
                       {selectedEssay.category === 'template'
-                        ? `通用模板参考对照${activeSimVariant ? ` · ${activeSimVariant.label}` : ''}（蓝色为必拿骨架）`
+                        ? `通用模板参考对照${resolvedSimView.summaryLabel ? ` · ${resolvedSimView.summaryLabel}` : ''}（蓝色为必拿骨架）`
                         : '石雷鹏参考范文（蓝色为必拿功能句）'}
                     </h3>
                     {(effectiveSimEssay.title ||
@@ -566,8 +637,8 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
                   <>
                     <p><strong>首段（静态/多选）：</strong>Given is a bar/pie chart, clearly illustrating [标题]. Overall, [A] ranks first at [X%], followed closely by [B] at [Y%]. By contrast, [C] and [D] stand at [Z%] and [W%] respectively.</p>
                     <p><strong>首段（动态/表格）：</strong>Given is a line chart/table, clearly illustrating the striking changes in [主题] from [年1] to [年2]. During this period, [A] rose steadily / more than doubled from [X] to [Y].</p>
-                    <p><strong>二段（静/动态全通杀默写）：</strong>Such statistics, apparently, reveal a noteworthy phenomenon concerning [主题]. Then, what accounts for it? For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has enabled [群体] to [动作]. For another, compared with the past, an increasing number of people have realized the significance of [主题]. To be specific, [主题] can bring them [好处1], inspire their passion for [对象], and help them [好处2].</p>
-                    <p><strong>三段（双主体建议）：</strong>In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread. On the one hand, [主体A] are/is supposed to [动作A]. On the other hand, it is advisable for [主体B] to [动作B] so that we can build a more harmonious and vibrant society.</p>
+                    <p><strong>二段（零造句闭环默写）：</strong>What is presented above, apparently, reveals a noteworthy phenomenon concerning [主题词]. Then, what accounts for it? For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area. For another, compared with the past, an increasing number of people have realized the significance of [主题词]. To be specific, [主题词] can bring [人群] great benefits, arouse their passion for a better life, and help them promote overall well-being.</p>
+                    <p><strong>三段（零造句双主体建议）：</strong>In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread. On the one hand, [复数主体A] are supposed to offer stronger support and guidance for [主题词]. On the other hand, it is advisable for [主体B] to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.</p>
                   </>
                 ) : (
                   <>

@@ -26,6 +26,11 @@ import {
 } from '../utils/textParser';
 import { PromptVisual } from './PromptVisual';
 import { PrintWorksheet } from './PrintWorksheet';
+import {
+  DEFAULT_TEMPLATE_SELECTION,
+  TemplateSelectionState,
+  resolveTemplateView,
+} from '../utils/templateResolver';
 
 interface EssayStudioProps {
   dataset: CourseDataset;
@@ -102,37 +107,62 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
   const [revealedRecallParas, setRevealedRecallParas] = React.useState<Record<number, boolean>>({});
   const [dictationDrafts, setDictationDrafts] = React.useState<Record<number, string>>({});
   const [dictationResults, setDictationResults] = React.useState<Record<number, DictationResult>>({});
-  const [activeVariantId, setActiveVariantId] = React.useState<string>('');
+  const [tplSel, setTplSel] = React.useState<TemplateSelectionState>(DEFAULT_TEMPLATE_SELECTION);
 
   const essay: EssayItem = React.useMemo(
     () => dataset.essays.find((e) => e.id === selectedEssayId) || dataset.essays[0],
     [dataset.essays, selectedEssayId]
   );
 
-  const activeVariant = React.useMemo(() => {
-    if (!essay.variants || essay.variants.length === 0) return null;
-    return essay.variants.find((v) => v.id === activeVariantId) || essay.variants[0];
-  }, [essay.variants, activeVariantId]);
-
-  const effectiveEssayBody = activeVariant?.essay || essay.essay;
-  const effectivePromptMaterial = activeVariant?.promptMaterial || essay.promptMaterial;
-  const effectiveOutline = activeVariant?.outline || essay.outline;
-  const effectiveDirections = activeVariant?.directions || essay.directions;
+  const resolvedView = React.useMemo(() => resolveTemplateView(essay, tplSel), [essay, tplSel]);
+  const effectiveEssayBody = resolvedView.essayBody;
+  const effectivePromptMaterial = resolvedView.promptMaterial;
+  const effectiveOutline = resolvedView.outline;
+  const effectiveDirections = essay.directions;
   const effectiveEssayForPrint: EssayItem = React.useMemo(
     () =>
-      activeVariant
+      resolvedView.summaryLabel
         ? {
             ...essay,
-            title: `${essay.title} · ${activeVariant.label}`,
+            title: `${essay.title} · ${resolvedView.summaryLabel}`,
             outline: effectiveOutline,
             essay: effectiveEssayBody,
           }
         : essay,
-    [essay, activeVariant, effectiveOutline, effectiveEssayBody]
+    [essay, resolvedView.summaryLabel, effectiveOutline, effectiveEssayBody]
   );
 
+  const resetParagraphStates = React.useCallback((paraIndices: number[]) => {
+    const idxSet = new Set(paraIndices);
+    const filterPrefixMap = (prev: Record<string, boolean>, getPi: (k: string) => number) => {
+      const next: Record<string, boolean> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        if (!idxSet.has(getPi(k))) next[k] = v;
+      }
+      return next;
+    };
+    setRevealedCloze((prev) => filterPrefixMap(prev, (k) => Number(k.split('-')[0])));
+    setPeekedWords((prev) => filterPrefixMap(prev, (k) => Number(k.split('-')[0])));
+    setMaskedSentences((prev) => filterPrefixMap(prev, (k) => Number(k.split('-')[1])));
+    setRevealedRecallParas((prev) => {
+      const next = { ...prev };
+      paraIndices.forEach((pi) => delete next[pi]);
+      return next;
+    });
+    setDictationDrafts((prev) => {
+      const next = { ...prev };
+      paraIndices.forEach((pi) => delete next[pi]);
+      return next;
+    });
+    setDictationResults((prev) => {
+      const next = { ...prev };
+      paraIndices.forEach((pi) => delete next[pi]);
+      return next;
+    });
+  }, []);
+
   React.useEffect(() => {
-    setActiveVariantId(essay.variants?.[0]?.id || '');
+    setTplSel(DEFAULT_TEMPLATE_SELECTION);
     setRevealedCloze({});
     setPeekedWords({});
     setRevealedRecallParas({});
@@ -140,17 +170,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
     setDictationResults({});
     setMaskedSentences({});
     setPeekedVocab({});
-  }, [essay.id, essay.variants]);
-
-  const handleSwitchVariant = (vid: string) => {
-    setActiveVariantId(vid);
-    setRevealedCloze({});
-    setPeekedWords({});
-    setRevealedRecallParas({});
-    setDictationDrafts({});
-    setDictationResults({});
-    setMaskedSentences({});
-  };
+  }, [essay.id]);
 
   const filteredEssays = React.useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -682,35 +702,6 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
             })}
           </div>
 
-          {/* Variant Switcher for Universal Templates (e.g. 4 Openings / 3 Formats) */}
-          {essay.variants && essay.variants.length > 0 && activeVariant && (
-            <section className="variant-switcher-box no-print" aria-label="首段或格式变体一键切换">
-              <div className="variant-switcher-head">
-                <span className="variant-switcher-title">
-                  {essay.id === 'tpl-big'
-                    ? '⚡ 首段微开头 4 选 1（切换只改第 1 段，二三段永远锁死同一套默写！）'
-                    : '⚡ 小作文格式 3 选 1（书信与通知共用同款正文，纪要 4 句速背）'}
-                </span>
-              </div>
-              <div className="variant-pill-row" role="tablist">
-                {essay.variants.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeVariant.id === v.id}
-                    className={`variant-pill ${activeVariant.id === v.id ? 'active' : ''}`}
-                    onClick={() => handleSwitchVariant(v.id)}
-                  >
-                    <span>{v.label}</span>
-                    {v.badge && <span className="variant-pill-badge">{v.badge}</span>}
-                  </button>
-                ))}
-              </div>
-              <p className="variant-hint">{activeVariant.hint}</p>
-            </section>
-          )}
-
           {/* Prompt & Visuals */}
           <section className="prompt-section">
             <div className="section-toggle-row">
@@ -729,7 +720,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                 <p className="directions-text">{effectiveDirections}</p>
                 <PromptVisual
                   material={effectivePromptMaterial}
-                  essayId={`${essay.id}-${activeVariant?.id || 'default'}`}
+                  essayId={`${essay.id}-${resolvedView.keySuffix}`}
                 />
                 {essay.topicAnalysis && (
                   <div style={{ marginTop: 16 }}>
@@ -911,7 +902,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
           {isTemplate && (
             <div className="template-quick-bar no-print">
               <span>
-                <strong>默写法则：</strong>蓝色高亮 = 考场原封不动直接默写的固定骨架（大作文约 65%–70%），普通黑字 = 随题替换的槽位词。
+                <strong>默写法则：</strong>蓝色高亮 = 考场原封不动直接默写的闭环骨架（二三段高达 90% 固定词焊死），普通黑字 = 随题填的 4 个短名词槽位。直接在下方段落旁切换开头/格式即可！
               </span>
               <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                 <button
@@ -967,6 +958,44 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
 
           {/* Essay Reading & Memorization Canvas */}
           <div className="essay-canvas">
+            {/* Inline Format Shell Switcher right at the document header for Small Essay */}
+            {essay.templateConfig?.kind === 'small' && essay.templateConfig.formatOptions && (
+              <div className="inline-slot-bar format-shell no-print" aria-label="小作文格式外壳局部切换">
+                <div className="inline-slot-row">
+                  <span className="inline-slot-tag">格式外壳：</span>
+                  <div className="inline-slot-pills" role="tablist">
+                    {essay.templateConfig.formatOptions.map((fmt) => {
+                      const active = tplSel.smallFormatId === fmt.id;
+                      return (
+                        <button
+                          key={fmt.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`inline-slot-pill ${active ? 'active' : ''}`}
+                          onClick={() => {
+                            if (active) return;
+                            const involvesMinutes =
+                              tplSel.smallFormatId === 'minutes' || fmt.id === 'minutes';
+                            const p2StaysSame =
+                              !involvesMinutes && tplSel.smallBlockId === 'activity';
+                            setTplSel((prev) => ({ ...prev, smallFormatId: fmt.id }));
+                            resetParagraphStates(p2StaysSame ? [0, 2] : [0, 1, 2]);
+                          }}
+                        >
+                          <span>{fmt.label}</span>
+                          {fmt.badge && <span className="inline-slot-badge">{fmt.badge}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <p className="inline-slot-hint">
+                  {essay.templateConfig.formatOptions.find((f) => f.id === tplSel.smallFormatId)?.hint}
+                </p>
+              </div>
+            )}
+
             {effectiveEssayBody.title && <div className="essay-doc-title">{effectiveEssayBody.title}</div>}
             {effectiveEssayBody.date && <div className="essay-doc-date">{effectiveEssayBody.date}</div>}
             {effectiveEssayBody.salutation && (
@@ -982,7 +1011,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
 
             {effectiveEssayBody.paragraphs.map((para, pi) => {
               const outlineMatch = effectiveOutline[pi];
-              const weakId = `${essay.id}-${activeVariant?.id ? activeVariant.id + '-' : ''}p${pi}`;
+              const weakId = `${essay.id}-${resolvedView.keySuffix}-p${pi}`;
               const isWeak = state.weakSentences.some((w) => w.id === weakId);
               const sentCount = alignParagraphSentences(para.en, para.zh).length;
               const allParaMasked =
@@ -990,6 +1019,14 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                 Array.from({ length: sentCount }, (_, si) => `sent-${pi}-${si}`).every(
                   (k) => maskedSentences[k]
                 );
+
+              const bigCfg = essay.templateConfig?.kind === 'big' ? essay.templateConfig : null;
+              const smallCfg = essay.templateConfig?.kind === 'small' ? essay.templateConfig : null;
+              const activeBigP1 = bigCfg?.p1Options?.find((o) => o.id === tplSel.bigP1Id);
+              const activeBigPol = bigCfg?.polarityOptions?.find((o) => o.id === tplSel.bigPolarityId);
+              const activeSmallBlk = smallCfg?.bodyBlockOptions?.find(
+                (b) => b.id === tplSel.smallBlockId
+              );
 
               return (
                 <div key={pi} className="para-block">
@@ -1016,7 +1053,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                         onClick={() =>
                           onToggleWeak(
                             weakId,
-                            `${categoryText}${activeVariant ? ` (${activeVariant.label})` : ''} 第 ${pi + 1} 段 · ${essay.title}`,
+                            `${categoryText}${resolvedView.summaryLabel ? ` (${resolvedView.summaryLabel})` : ''} 第 ${pi + 1} 段 · ${essay.title}`,
                             para.en,
                             para.zh
                           )
@@ -1027,6 +1064,105 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
                       </button>
                     </div>
                   </div>
+
+                  {/* Inline Paragraph 1 Switcher for Big Essay (P2 & P3 stay 100% locked!) */}
+                  {pi === 0 && bigCfg?.p1Options && (
+                    <div className="inline-slot-bar no-print" aria-label="首段题型局部切换">
+                      <div className="inline-slot-row">
+                        <span className="inline-slot-tag">首段切换（二三段不动）：</span>
+                        <div className="inline-slot-pills" role="tablist">
+                          {bigCfg.p1Options.map((opt) => {
+                            const active = tplSel.bigP1Id === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                className={`inline-slot-pill ${active ? 'active' : ''}`}
+                                onClick={() => {
+                                  if (active) return;
+                                  setTplSel((prev) => ({ ...prev, bigP1Id: opt.id }));
+                                  resetParagraphStates([0]);
+                                }}
+                              >
+                                <span>{opt.label}</span>
+                                {opt.badge && <span className="inline-slot-badge">{opt.badge}</span>}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      {activeBigP1?.hint && <p className="inline-slot-hint">{activeBigP1.hint}</p>}
+                    </div>
+                  )}
+
+                  {/* Inline Paragraph 2 Polarity Micro-Toggle for Big Essay */}
+                  {pi === 1 && bigCfg?.polarityOptions && (
+                    <div className="inline-slot-bar subtle no-print" aria-label="二三段话题极性微调">
+                      <div className="inline-slot-row">
+                        <span className="inline-slot-tag">话题极性：</span>
+                        <div className="inline-slot-pills" role="tablist">
+                          {bigCfg.polarityOptions.map((pol) => {
+                            const active = tplSel.bigPolarityId === pol.id;
+                            return (
+                              <button
+                                key={pol.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                className={`inline-slot-pill ${active ? 'active' : ''}`}
+                                onClick={() => {
+                                  if (active) return;
+                                  setTplSel((prev) => ({ ...prev, bigPolarityId: pol.id }));
+                                  resetParagraphStates([1, 2]);
+                                }}
+                              >
+                                <span>{pol.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      {activeBigPol?.id === 'negative' && (
+                        <p className="inline-slot-hint">{activeBigPol.hint}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Inline Paragraph 2 Directive Block Switcher for Small Essay (Letter mode) */}
+                  {pi === 1 && smallCfg?.bodyBlockOptions && tplSel.smallFormatId === 'letter' && (
+                    <div className="inline-slot-bar no-print" aria-label="小作文二段指令局部切换">
+                      <div className="inline-slot-row">
+                        <span className="inline-slot-tag">二段指令切换（尾段与排比锁定）：</span>
+                        <div className="inline-slot-pills" role="tablist">
+                          {smallCfg.bodyBlockOptions.map((blk) => {
+                            const active = tplSel.smallBlockId === blk.id;
+                            return (
+                              <button
+                                key={blk.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                className={`inline-slot-pill ${active ? 'active' : ''}`}
+                                onClick={() => {
+                                  if (active) return;
+                                  setTplSel((prev) => ({ ...prev, smallBlockId: blk.id }));
+                                  resetParagraphStates([0, 1]);
+                                }}
+                              >
+                                <span>{blk.label}</span>
+                                {blk.badge && <span className="inline-slot-badge">{blk.badge}</span>}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      {activeSmallBlk?.hint && (
+                        <p className="inline-slot-hint">{activeSmallBlk.hint}</p>
+                      )}
+                    </div>
+                  )}
 
                   {renderParagraphInteractive(para.en, para.zh, pi)}
 
