@@ -153,7 +153,7 @@ export const SprintView: React.FC<SprintViewProps> = ({
               className="text-link-btn"
               onClick={() => onNavigate('exam')}
             >
-              背完直接套近5年真题实操
+              背完直接套近10年真题实操
               <ArrowRight size={14} />
             </button>
           </div>

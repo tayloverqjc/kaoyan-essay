@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Pause, Play, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
 import { CourseDataset, EssayItem, UserState } from '../types';
 import { DictationResult, gradeDictation, parseBoldSegments, stripBold } from '../utils/textParser';
 import { REAL_PAST_EXAMS, RealExamPrompt } from '../data/boosterPack';
@@ -34,6 +34,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
   const [subTab, setSubTab] = React.useState<'sim' | 'real' | 'weak'>('real');
   const [essayId, setEssayId] = React.useState<string>(dataset.essays[0]?.id || 'tpl-big');
   const [simSel, setSimSel] = React.useState<TemplateSelectionState>(DEFAULT_TEMPLATE_SELECTION);
+  const [realFilter, setRealFilter] = React.useState<'all' | 'big' | 'small'>('all');
   const [realId, setRealId] = React.useState<string>(REAL_PAST_EXAMS[0].id);
   const [showCheatSheet, setShowCheatSheet] = React.useState(false);
 
@@ -62,10 +63,25 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     setSimSel(DEFAULT_TEMPLATE_SELECTION);
   }, [selectedEssay.id]);
 
+  const filteredRealExams = React.useMemo(() => {
+    if (realFilter === 'all') return REAL_PAST_EXAMS;
+    return REAL_PAST_EXAMS.filter((r) => r.category === realFilter);
+  }, [realFilter]);
+
   const selectedReal: RealExamPrompt = React.useMemo(
-    () => REAL_PAST_EXAMS.find((r) => r.id === realId) || REAL_PAST_EXAMS[0],
-    [realId]
+    () =>
+      filteredRealExams.find((r) => r.id === realId) ||
+      filteredRealExams[0] ||
+      REAL_PAST_EXAMS[0],
+    [filteredRealExams, realId]
   );
+
+  const handleStepReal = (delta: number) => {
+    if (filteredRealExams.length === 0) return;
+    const idx = filteredRealExams.findIndex((r) => r.id === selectedReal.id);
+    const nextIdx = (idx + delta + filteredRealExams.length) % filteredRealExams.length;
+    setRealId(filteredRealExams[nextIdx].id);
+  };
 
   const activeIsSmall =
     subTab === 'real'
@@ -120,7 +136,8 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
 
   const handleRandomPick = () => {
     if (subTab === 'real') {
-      const next = REAL_PAST_EXAMS[Math.floor(Math.random() * REAL_PAST_EXAMS.length)];
+      const pool = filteredRealExams.length > 0 ? filteredRealExams : REAL_PAST_EXAMS;
+      const next = pool[Math.floor(Math.random() * pool.length)];
       setRealId(next.id);
       return;
     }
@@ -141,9 +158,9 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
     <div>
       <header className="page-header">
         <div>
-          <h1 className="page-title">真题套写实战与模板限时默写</h1>
+          <h1 className="page-title">近10年真题通用模板套用与限时默写</h1>
           <p className="page-subtitle">
-            背熟「独属通用模板」后直接在这里套写 2022–2026 历年真实考题，也可切到「模板/范文默写」进行 15/25 分钟全盲测速。
+            收录 2017–2026 完整 10 年英语二真题（10大+10小）及 2 篇英一双图/表格跨练，每道题均配「独属闭环通用模板」4 槽位拆解与完整蓝字骨架示范文。
           </p>
         </div>
 
@@ -155,7 +172,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
             className={`segmented-item ${subTab === 'real' ? 'active' : ''}`}
             onClick={() => setSubTab('real')}
           >
-            近5年真题套写（{REAL_PAST_EXAMS.length}）
+            近10年真题套用（{REAL_PAST_EXAMS.length}）
           </button>
           <button
             type="button"
@@ -528,16 +545,77 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
       {subTab === 'real' && (
         <div className="exam-grid">
           <section className="sheet">
+            {/* Category Filter Pills for 10-Year Real Exams */}
+            <div className="inline-slot-bar subtle" style={{ marginBottom: 12 }}>
+              <div className="inline-slot-row" style={{ justifyContent: 'space-between' }}>
+                <div className="inline-slot-pills" role="tablist" aria-label="真题题型筛选">
+                  {(
+                    [
+                      { id: 'all', label: `全部近10年 (${REAL_PAST_EXAMS.length})` },
+                      {
+                        id: 'big',
+                        label: `大作文 (${REAL_PAST_EXAMS.filter((r) => r.category === 'big').length})`,
+                      },
+                      {
+                        id: 'small',
+                        label: `小作文 (${REAL_PAST_EXAMS.filter((r) => r.category === 'small').length})`,
+                      },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={realFilter === tab.id}
+                      className={`inline-slot-pill ${realFilter === tab.id ? 'active' : ''}`}
+                      onClick={() => {
+                        setRealFilter(tab.id);
+                        const nextList =
+                          tab.id === 'all'
+                            ? REAL_PAST_EXAMS
+                            : REAL_PAST_EXAMS.filter((r) => r.category === tab.id);
+                        if (nextList.length > 0 && !nextList.some((r) => r.id === realId)) {
+                          setRealId(nextList[0].id);
+                        }
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <button
+                    type="button"
+                    className="inline-slot-pill"
+                    onClick={() => handleStepReal(-1)}
+                    title="上一道真题"
+                  >
+                    <ChevronLeft size={14} />
+                    上一题
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-slot-pill"
+                    onClick={() => handleStepReal(1)}
+                    title="下一道真题"
+                  >
+                    下一题
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div className="exam-timer-bar">
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
                 <select
                   aria-label="选择历年真实考研真题"
                   className="btn-subtle"
-                  value={realId}
+                  value={selectedReal.id}
                   onChange={(e) => setRealId(e.target.value)}
                   style={{ maxWidth: '100%', width: 'min(360px, 100%)' }}
                 >
-                  {REAL_PAST_EXAMS.map((item) => (
+                  {filteredRealExams.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.examLabel} · {item.title}
                     </option>
@@ -586,7 +664,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
 
             <textarea
               className="exam-textarea"
-              placeholder="用你背熟的石雷鹏功能句直接套写这道真实考题（输入即自动开始计时）..."
+              placeholder="直接套用你背熟的「独属闭环通用模板」写这道真题（输入即自动开始计时）..."
               value={draft}
               onChange={(e) => {
                 if (!running && e.target.value.length > 0 && !realChecked) setRunning(true);
@@ -601,7 +679,7 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
               </span>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button type="button" className="btn-subtle" onClick={() => setShowRef((v) => !v)}>
-                  {showRef ? '隐藏套写示范' : '查看石雷鹏套写路线'}
+                  {showRef ? '隐藏通用模板套写示范' : '查看通用模板套写示范'}
                 </button>
                 <button
                   type="button"
@@ -702,23 +780,78 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
               </div>
             )}
 
-            {showRef && (
+            {showRef ? (
               <div style={{ paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-                <h3 style={{ margin: '0 0 10px', fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
-                  石雷鹏骨架套写思路示范
-                </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {selectedReal.shileipengRoute.map((r) => (
-                    <div key={r.section}>
-                      <div style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--ink)', marginBottom: 4 }}>
-                        {r.section}
-                      </div>
-                      <p className="essay-prose" style={{ fontSize: 'var(--text-sm)', lineHeight: 1.7 }}>
-                        {r.blueprint}
-                      </p>
-                    </div>
-                  ))}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                  <h3 style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
+                    独属通用模板 · 本题套写完整示范（蓝字=必背骨架）
+                  </h3>
+                  <button type="button" className="text-link-btn" onClick={() => setShowRef(false)}>
+                    收起示范
+                  </button>
                 </div>
+
+                <div className="inline-slot-bar format-shell" style={{ marginBottom: 12 }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent-ink)', marginBottom: 6 }}>
+                    ⚡ 套用配方：{selectedReal.templateRecipe}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {selectedReal.slotMap.map((slot) => (
+                      <div key={slot.label} style={{ fontSize: '0.8rem', lineHeight: 1.5, color: 'var(--ink)' }}>
+                        <strong style={{ color: 'var(--accent-ink)' }}>{slot.label}：</strong>
+                        <span>{slot.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ padding: '12px 14px', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}>
+                  {selectedReal.templateModelEssay.title && (
+                    <div className="essay-doc-title" style={{ marginBottom: 4, fontSize: '1rem' }}>
+                      {selectedReal.templateModelEssay.title}
+                    </div>
+                  )}
+                  {selectedReal.templateModelEssay.date && (
+                    <div className="essay-doc-date" style={{ marginBottom: 4, fontSize: '0.9rem' }}>
+                      {selectedReal.templateModelEssay.date}
+                    </div>
+                  )}
+                  {selectedReal.templateModelEssay.salutation && (
+                    <div className="essay-doc-salutation" style={{ marginBottom: 8, fontSize: '0.95rem' }}>
+                      {selectedReal.templateModelEssay.salutation}
+                    </div>
+                  )}
+                  {selectedReal.templateModelEssay.paragraphs.map((para, pi) => (
+                    <p key={pi} className="essay-prose" style={{ fontSize: '0.95rem', lineHeight: 1.8, marginBottom: 12 }}>
+                      {parseBoldSegments(para).map((seg, si) =>
+                        seg.isFunctional ? (
+                          <strong key={si} className="func-highlight">
+                            {seg.text}
+                          </strong>
+                        ) : (
+                          <React.Fragment key={si}>{seg.text}</React.Fragment>
+                        )
+                      )}
+                    </p>
+                  ))}
+                  {(selectedReal.templateModelEssay.closing || selectedReal.templateModelEssay.signature) && (
+                    <div className="essay-doc-signoff" style={{ marginTop: 6, fontSize: '0.95rem' }}>
+                      {selectedReal.templateModelEssay.closing && <div>{selectedReal.templateModelEssay.closing}</div>}
+                      {selectedReal.templateModelEssay.signature && <div>{selectedReal.templateModelEssay.signature}</div>}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div style={{ paddingTop: 14, borderTop: '1px solid var(--border)', textAlign: 'center' }}>
+                <button
+                  type="button"
+                  className="btn-subtle"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  onClick={() => setShowRef(true)}
+                >
+                  展开本题「通用模板 4 槽位 + 蓝字骨架完整示范文」
+                </button>
               </div>
             )}
           </aside>
