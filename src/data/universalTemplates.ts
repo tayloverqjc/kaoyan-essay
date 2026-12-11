@@ -15,8 +15,8 @@ const BIG_P1_STATIC = {
 };
 
 const BIG_P2_POSITIVE = {
-  en: '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** children\'s outdoor activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** outdoor activities. **To be specific,** such activities **can bring** children **great benefits, arouse their passion for a better life, and help them promote overall well-being.**',
-  zh: '显然，上述内容揭示了关于儿童户外活动的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这为该领域提供了坚实的条件与丰富的选择。另一方面，与过去相比，越来越多的人已经意识到户外活动的重要性。具体而言，这类活动能够带给孩子们诸多益处，激发他们对美好生活的热情，并帮助他们促进身心全面健康。',
+  en: '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** children\'s outdoor activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** satisfying curiosity and fostering observation skills. **To be specific,** such activities **can bring** children better physical fitness, **arouse their passion for a better life, and help them improve their overall well-being.**',
+  zh: '显然，上述内容揭示了关于儿童户外活动的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这为该领域提供了坚实的条件与丰富的选择。另一方面，与过去相比，越来越多的人已经意识到满足好奇心和培养观察力的重要性。具体而言，这类活动能够带给孩子们更好的身体素质，激发他们对美好生活的热情，并帮助他们提升整体身心健康。',
 };
 
 const BIG_P3_POSITIVE = {
@@ -68,7 +68,7 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
       ],
     },
     topicAnalysis:
-      '★ 为什么这版背完就能直接套一切历年真题？\n1. 二三段真正零造句闭环（固定词占比高达 90%）：不再让你考场临场编 `enable sb to do...` 或自己憋 3 个排比好处！全部焊死为 `provided solid conditions and rich choices in this area`、`bring [人群] great benefits, arouse their passion for a better life, and help them promote overall well-being`、`offer stronger support and guidance for [主题词]`。考场只需把第一段抄下来的【主题词】和【人群/双主体】填进去，零语法风险直接交卷！\n2. 主语从句通杀四题型：二段开头 `What is presented above, apparently, reveals...` 无论前面是柱图、折线、表格、图画还是新大纲文字材料，100% 严丝合缝，且永远用单数 `reveals`，彻底消灭单复数隐患！\n3. 遇到负面话题（如屏幕沉迷/浪费）：点一下「第 2 段」旁边的【负面问题微调】，仅翻转 3 处极性词，其余骨架照样原封不动！',
+      '★ 为什么这版“既能闭眼默写，又能避开空洞模板压分”？\n1. 二段「谜底就在谜面上」数据回扣（白捡 1.5–2 分，零额外造词！）：你第一段本来就写过图表的第 1、2 名（如 2026 的 satisfying curiosity / fostering observation skills / physical fitness），直接把它们“抄”进二段的 `realized the significance of [首段第1名/核心亮点]` 和 `can bring [人群] [贴题具体好处，实在想不出才用 great benefits 保底]`！既不增加 1 个字的背诵量，又能让阅卷老师一眼看到你在“解读图表数据”！\n2. 细节避坑：若图里第 1 名是“看电视”这类具体消遣（如 2025 老人休闲），别硬写 `significance of watching TV`，换成第 2 名或打包短语（如 `simple pastimes like walking and reading`）。\n3. 主语从句通杀四题型：二段开头 `What is presented above, apparently, reveals...` 无论前面是柱图、折线、表格、图画还是新大纲文字材料，100% 严丝合缝且永用单数 `reveals`；结尾 `help them improve their overall well-being` 地道自然、零拼写隐患。',
     outline: [
       {
         section: '首段 · 静态/多选数据三句法（右侧可局部切 4 题型）',
@@ -76,9 +76,9 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
         steps: ['Given is a bar/pie chart 交代标题', '第1名 ranks first at + 第2名 followed closely by', 'By contrast 后两项 stand at ... respectively'],
       },
       {
-        section: '二段 · 唯一零造句闭环双引擎（全题型纹丝不动！）',
-        sentenceHint: '5 句 · 约 82 词',
-        steps: ['What is presented above 揭示现象 + 设问', 'For one thing 经济科技提供坚实条件与丰富选择（0槽位！）', 'For another 意识提升 + 三连排比通用好处（只填主题词+人群！）'],
+        section: '二段 · 唯一闭环双引擎 + 抄首段数据回扣（全题型纹丝不动！）',
+        sentenceHint: '5 句 · 约 86 词',
+        steps: ['What is presented above 揭示现象 + 设问', 'For one thing 经济科技提供坚实条件与丰富选择（0槽位！）', 'For another 抄首段第1/2名回扣解读 + improve their overall well-being'],
       },
       {
         section: '三段 · 唯一闭环总结与双主体建议（全题型纹丝不动！）',
@@ -90,7 +90,7 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
       { term: 'What is presented above ... reveals', pos: 'phr.', meaning: '上述内容揭示了……（主语从句，图表/图画/材料全通杀且永用单数）' },
       { term: 'a noteworthy phenomenon concerning', pos: 'phr.', meaning: '关于……的一个值得关注的现象（静/动态全自洽）' },
       { term: 'provided solid conditions and rich choices', pos: 'phr.', meaning: '提供了坚实的条件与丰富的选择（零造句宏观原因）' },
-      { term: 'promote overall well-being', pos: 'phr.', meaning: '促进身心全面健康/福祉（万能好处收束）' },
+      { term: 'improve their overall well-being', pos: 'phr.', meaning: '提升他们的整体身心健康/福祉（比 promote 更地道自然）' },
       { term: 'become increasingly widespread', pos: 'phr.', meaning: '变得越来越普及（三段正向判断）' },
       { term: 'offer stronger support and guidance for', pos: 'phr.', meaning: '为……提供更有力的支持与引导（万能宏观建议）' },
       { term: 'make active and rational efforts in this regard', pos: 'phr.', meaning: '在这方面做出积极而理性的努力（万能个体建议）' },
@@ -98,7 +98,7 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
     ],
     essay: {
       paragraphs: [BIG_P1_STATIC, BIG_P2_POSITIVE, BIG_P3_POSITIVE],
-      wordCount: 184,
+      wordCount: 202,
     },
     templateConfig: {
       kind: 'big',
@@ -213,13 +213,13 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
         {
           id: 'positive',
           label: '正向/中性（90%真题默认）',
-          hint: '90% 英二真题（户外/养老/劳动课/健康/快递/绿行/国产家电）直接闭眼默写这套二三段，只填【主题词】+【人群/双主体】4个短名词！',
+          hint: '90% 英二真题直接默写这套二三段：把首段刚写过的第 1、2 名顺手抄进 For another 与 can bring [人群] [贴题好处]（忘词再用 great benefits 保底），立刻消掉模板感！',
           p2: BIG_P2_POSITIVE,
           p3: BIG_P3_POSITIVE,
           outlineP2: {
-            section: '二段 · 唯一零造句闭环双引擎（90% 骨架焊死）',
-            sentenceHint: '5 句 · 约 82 词',
-            steps: ['What is presented above 揭示现象 + 设问', 'For one thing 经济科技提供条件与选择（0槽位）', 'For another 意识提升 + 三连排比通用好处'],
+            section: '二段 · 唯一闭环双引擎 + 抄首段数据回扣',
+            sentenceHint: '5 句 · 约 86 词',
+            steps: ['What is presented above 揭示现象 + 设问', 'For one thing 经济科技提供条件与选择（0槽位）', 'For another 抄首段第1名/亮点 + 贴题好处 + improve their overall well-being'],
           },
           outlineP3: {
             section: '三段 · 唯一闭环总结与双主体建议',

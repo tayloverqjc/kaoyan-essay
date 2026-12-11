@@ -902,7 +902,7 @@ export const EssayStudio: React.FC<EssayStudioProps> = ({
           {isTemplate && (
             <div className="template-quick-bar no-print">
               <span>
-                <strong>默写法则：</strong>蓝色高亮 = 考场原封不动直接默写的闭环骨架（二三段高达 90% 固定词焊死），普通黑字 = 随题填的 4 个短名词槽位。直接在下方段落旁切换开头/格式即可！
+                <strong>默写法则：</strong>蓝色高亮 = 考场原封不动直接默写的固定骨架，普通黑字 = 随题填的主题词、首段第1/2名数据回扣词与人群双主体。直接在下方段落旁切换开头/格式即可！
               </span>
               <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
                 <button
