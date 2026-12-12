@@ -2,7 +2,7 @@ import { RealExamPrompt } from './boosterPack';
 
 /**
  * 2017–2026 近 10 年考研英语二大作文完整真题（10 道）+ 2025/2026 英一双图/表格跨练（2 道）
- * 每一道题均严格按我们的「零造句闭环唯一通用模板」生成 4 槽位拆解 + 完整蓝字骨架示范文！
+ * 每一道题均严格按我们的「终极融合定稿唯一通用模板」生成槽位拆解 + 完整蓝字骨架示范文！
  */
 export const REAL_BIG_EXAMS: RealExamPrompt[] = [
   {
@@ -31,29 +31,28 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【静态柱/饼】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【静态柱/饼】 + 二段抄首段第1/2项动词化',
     slotMap: [
-      { label: '① 主题词', value: "children's outdoor activities" },
-      { label: '② 回扣首段数据(去模板!)', value: 'satisfying curiosity and fostering observation skills + better physical fitness' },
+      { label: '① 主题词', value: "children's outdoor activities / outdoor activities" },
+      { label: '② 两个动词好处(抄首段!)', value: 'satisfy their curiosity  +  foster their observation skills' },
       { label: '③ 受益人群', value: 'children' },
-      { label: '④ 双主体(A复数+B)', value: 'schools and communities / parents' },
+      { label: '④ 双主体(A复数+B)', value: 'schools and communities  /  parents' },
     ],
     templateModelEssay: {
       paragraphs: [
-        '**Given is a bar chart, clearly illustrating** people\'s views on children\'s outdoor activities. **Overall,** satisfying curiosity **ranks first at** 54.6%, **followed closely by** fostering observation skills **at** 54.5%. **By contrast,** improving physical fitness **and** enhancing parent-child interaction **stand at** 37.2% **and** 33.2% **respectively.**',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** children\'s outdoor activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** satisfying curiosity and fostering observation skills. **To be specific,** such activities **can bring** children better physical fitness, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** schools and communities **are supposed to offer stronger support and guidance for** children\'s outdoor activities. **On the other hand, it is advisable for** parents **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**Given is a bar chart, clearly illustrating** people\'s views on children\'s outdoor activities. **Overall,** satisfying curiosity **ranks first at** 54.6%, **followed closely by** fostering observation skills **at** 54.5%. **By contrast, the figures for** physical fitness **and** parent-child interaction **stand at** 37.2% **and** 33.2% **respectively.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** children\'s outdoor activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** outdoor activities **should never be overlooked.** **To be specific,** such activities **can not only help** children satisfy their curiosity **but also enable them to** foster their observation skills, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** schools and communities **are supposed to offer stronger support and guidance for** children\'s outdoor activities. **On the other hand, it is advisable for** parents **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'outdoor activities', zh: '户外活动' },
-      { en: 'satisfying curiosity', zh: '满足好奇心' },
-      { en: 'fostering observation skills', zh: '促进观察力' },
-      { en: 'improving physical fitness', zh: '强身健体' },
-      { en: 'enhancing parent-child interaction', zh: '增强亲子互动' },
+      { en: 'satisfy their curiosity', zh: '满足好奇心（动词短语，直接进二段！）' },
+      { en: 'foster their observation skills', zh: '培养观察力（动词短语，直接进二段！）' },
+      { en: 'physical fitness / parent-child interaction', zh: '强身健体 / 亲子互动（放 the figures for 后直接用名词）' },
     ],
     antiPitfallTip:
-      '防踩雷：这是多选调查（总和 179.5%），首段用 ranks first at / stand at，绝不能写成 "percentage accounts for"！',
+      '防踩雷：这是多选调查（总和 179.5%），首段用 ranks first at / the figures for ... stand at，绝不能写 "percentage accounts for"！',
   },
   {
     id: 'real-2025-e2-big',
@@ -68,7 +67,7 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
       type: 'bar_chart',
       title: '某社区老年人主要日常休闲活动调查',
       unit: '%',
-      note: '注：多项选择调查（共 5 项，后三项用 By contrast, C, D, and E stand at X%, Y%, and Z% respectively 合并）。',
+      note: '注：多项选择调查（共 5 项，后三项用 By contrast, the figures for C, D, and E stand at ... respectively 合并）。',
       chartSeries: [
         {
           name: '参与比例',
@@ -82,29 +81,28 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【静态柱/饼（5项合并）】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【静态柱/饼(5项)】 + 二段选【休闲/健康类】动词短语',
     slotMap: [
-      { label: '① 主题词', value: "seniors' daily leisure activities" },
-      { label: '② 回扣首段数据(防硬塞看电视!)', value: 'simple pastimes like walking and reading + relaxation and daily joy' },
+      { label: '① 主题词', value: "seniors' daily leisure activities / daily leisure activities" },
+      { label: '② 两个动词好处(休闲健康表)', value: 'relieve daily stress  +  stay physically and mentally active' },
       { label: '③ 受益人群', value: 'elderly people' },
-      { label: '④ 双主体(A复数+B)', value: 'local communities / families and seniors' },
+      { label: '④ 双主体(A复数+B)', value: 'local communities  /  families and seniors' },
     ],
     templateModelEssay: {
       paragraphs: [
-        '**Given is a bar chart, clearly illustrating** elderly residents\' major daily leisure activities in a community. **Overall,** watching TV **ranks first at** 90.8%, **followed by** taking a walk **at** 68.3%. **By contrast,** gardening, reading, **and** playing chess **stand at** 34.7%, 31.8%, **and** 18.4% **respectively.**',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** seniors\' daily leisure activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** simple pastimes like walking and reading. **To be specific,** such activities **can bring** elderly people relaxation and daily joy, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** local communities **are supposed to offer stronger support and guidance for** seniors\' daily leisure activities. **On the other hand, it is advisable for** families and seniors **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**Given is a bar chart, clearly illustrating** elderly residents\' major daily leisure activities in a community. **Overall,** watching TV **ranks first at** 90.8%, **followed by** taking a walk **at** 68.3%. **By contrast, the figures for** gardening, reading, **and** playing chess **stand at** 34.7%, 31.8%, **and** 18.4% **respectively.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** seniors\' daily leisure activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** daily leisure activities **should never be overlooked.** **To be specific,** such activities **can not only help** elderly people relieve daily stress **but also enable them to** stay physically and mentally active, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** local communities **are supposed to offer stronger support and guidance for** seniors\' daily leisure activities. **On the other hand, it is advisable for** families and seniors **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'daily leisure activities', zh: '日常休闲活动' },
-      { en: 'elderly residents / senior citizens', zh: '老年居民 / 老年人' },
       { en: 'watching TV / taking a walk', zh: '看电视 / 散步' },
       { en: 'gardening / reading / playing chess', zh: '养花 / 阅读 / 下棋' },
-      { en: 'local communities', zh: '当地社区' },
+      { en: 'relieve daily stress / stay physically and mentally active', zh: '缓解日常压力 / 保持身心活跃' },
     ],
     antiPitfallTip:
-      '防踩雷：看电视 90.8% 和散步 68.3% 差距较大，第 2 句把 followed closely by 去掉 closely，直接写 followed by 更精准！尾段主体 A 落到 local communities。',
+      '防踩雷：看电视 90.8% 与散步 68.3% 差距较大，写 followed by 即可不加 closely；二段直接套【休闲/健康类】短语，避免生硬套用 watching TV！',
   },
   {
     id: 'real-2024-e2-big',
@@ -132,29 +130,28 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【静态柱/饼】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【静态柱/饼】 + 二段抄首段第1/2项动词化',
     slotMap: [
-      { label: '① 主题词', value: 'college labor courses' },
-      { label: '② 回扣首段数据(去模板!)', value: 'acquiring relevant knowledge + practical hands-on skills' },
+      { label: '① 主题词', value: 'college labor courses / practical labor education' },
+      { label: '② 两个动词好处(抄首段!)', value: 'acquire relevant knowledge  +  improve their hands-on skills' },
       { label: '③ 受益人群', value: 'college students' },
-      { label: '④ 双主体(A复数+B)', value: 'universities / young students' },
+      { label: '④ 双主体(A复数+B)', value: 'universities  /  young students' },
     ],
     templateModelEssay: {
       paragraphs: [
-        '**Given is a bar chart, clearly illustrating** college students\' main gains from a labor practice course. **Overall,** acquiring relevant knowledge **ranks first at** 91.3%, **followed closely by** improving hands-on skills **at** 84.8%. **By contrast,** feeling relaxed **and** enhancing teamwork **stand at** 54.4% **and** 32.6% **respectively.**',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** college labor courses. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** acquiring relevant knowledge. **To be specific,** such courses **can bring** college students practical hands-on skills, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** universities **are supposed to offer stronger support and guidance for** college labor courses. **On the other hand, it is advisable for** young students **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**Given is a bar chart, clearly illustrating** college students\' main gains from a labor practice course. **Overall,** acquiring relevant knowledge **ranks first at** 91.3%, **followed closely by** improving hands-on skills **at** 84.8%. **By contrast, the figures for** feeling relaxed **and** enhancing teamwork **stand at** 54.4% **and** 32.6% **respectively.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** college labor courses. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** practical labor education **should never be overlooked.** **To be specific,** such courses **can not only help** college students acquire relevant knowledge **but also enable them to** improve their hands-on skills, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** universities **are supposed to offer stronger support and guidance for** college labor courses. **On the other hand, it is advisable for** young students **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'labor practice course', zh: '劳动实践课' },
-      { en: 'acquiring relevant knowledge', zh: '学习相关知识（第 1 名 91.3%）' },
-      { en: 'improving hands-on skills', zh: '提升动手能力（第 2 名 84.8%）' },
-      { en: 'feeling relaxed', zh: '感觉心情舒畅' },
-      { en: 'enhancing teamwork', zh: '增强合作能力' },
+      { en: 'acquire relevant knowledge', zh: '学习相关知识（第 1 名 91.3%）' },
+      { en: 'improve hands-on / practical skills', zh: '提升动手能力（第 2 名 84.8%）' },
+      { en: 'feeling relaxed / enhancing teamwork', zh: '感觉心情舒畅 / 增强合作能力' },
     ],
     antiPitfallTip:
-      '防踩雷：2024 原图最大项 91.3% 藏在第二行，考场一定要先找最大数字再填 ranks first at！不会拼 hands-on skills 直接用上位词 practical skills。',
+      '防踩雷：2024 原图最大项 91.3% 藏在第二行，考场先找最大数字再填 ranks first at！不会拼 hands-on skills 直接写 practical skills。',
   },
   {
     id: 'real-2023-e2-big',
@@ -183,28 +180,28 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【动态折线/表】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【动态折线/表】 + 二段选【休闲/健康类】动词短语',
     slotMap: [
-      { label: '① 主题词', value: "residents' health literacy" },
-      { label: '② 回扣首段数据(去模板!)', value: 'improving health literacy + scientific health knowledge' },
+      { label: '① 主题词', value: "residents' health literacy / public health education" },
+      { label: '② 两个动词好处(休闲健康表)', value: 'prevent common diseases  +  build healthy lifestyles' },
       { label: '③ 受益人群', value: 'ordinary citizens' },
-      { label: '④ 双主体(A复数+B)', value: 'relevant departments / individuals' },
+      { label: '④ 双主体(A复数+B)', value: 'relevant departments  /  individuals' },
     ],
     templateModelEssay: {
       paragraphs: [
         '**Given is a line chart, clearly illustrating the striking changes in** Chinese residents\' health literacy level **from** 2012 **to** 2021. **During this period,** the figure **rose steadily from** 8.80% **to** 25.40%. **Meanwhile, it is particularly noteworthy that** the growth **accelerated markedly after** 2016.',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** residents\' health literacy. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** improving health literacy. **To be specific,** good health literacy **can bring** ordinary citizens scientific health knowledge, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** relevant departments **are supposed to offer stronger support and guidance for** public health education. **On the other hand, it is advisable for** individuals **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** residents\' health literacy. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** public health education **should never be overlooked.** **To be specific,** good health literacy **can not only help** ordinary citizens prevent common diseases **but also enable them to** build healthy lifestyles, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** relevant departments **are supposed to offer stronger support and guidance for** public health education. **On the other hand, it is advisable for** individuals **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'health literacy level', zh: '健康素养水平' },
       { en: 'accelerated markedly after 2016', zh: '在 2016 年之后显著加速' },
-      { en: 'public health education', zh: '公共健康教育' },
+      { en: 'prevent common diseases / build healthy lifestyles', zh: '预防常见疾病 / 养成健康生活方式' },
       { en: 'relevant departments', zh: '相关部门（复数，永配 are supposed to）' },
     ],
     antiPitfallTip:
-      '防踩雷：十年数据只抓起点 8.80%、终点 25.40% 和 2016 加速拐点，与咱们动态首段模板 100% 严丝合缝！',
+      '防踩雷：十年数据只抓起点 8.80%、终点 25.40% 和 2016 加速拐点，与动态首段模板 100% 严丝合缝！',
   },
   {
     id: 'real-2022-e2-big',
@@ -238,25 +235,24 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【动态折线/表（双柱翻倍句）】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【动态双柱翻倍句】 + 二段选【科技/消费类】动词短语',
     slotMap: [
-      { label: '① 主题词', value: 'express delivery services' },
-      { label: '② 回扣首段数据(去模板!)', value: 'efficient urban and rural logistics + tremendous daily convenience' },
+      { label: '① 主题词', value: 'express delivery services / modern logistics services' },
+      { label: '② 两个动词好处(科技消费表)', value: 'save valuable time and energy  +  enjoy greater convenience in shopping' },
       { label: '③ 受益人群', value: 'urban and rural consumers' },
-      { label: '④ 双主体(A复数+B)', value: 'express companies / consumers' },
+      { label: '④ 双主体(A复数+B)', value: 'express companies  /  consumers' },
     ],
     templateModelEssay: {
       paragraphs: [
         '**Given is a bar chart, clearly illustrating the striking changes in** China\'s express delivery volume **from** 2018 **to** 2020. **During this period,** the total number **rose steadily from** 51 billion **to** 83 billion. **Meanwhile, it is particularly noteworthy that** rural express parcels **more than doubled, climbing sharply from** 12 billion **to** 30 billion.',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** express delivery services. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** efficient urban and rural logistics. **To be specific,** express delivery **can bring** urban and rural consumers tremendous daily convenience, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** express companies **are supposed to offer stronger support and guidance for** green and efficient express delivery services. **On the other hand, it is advisable for** consumers **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** express delivery services. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** modern logistics services **should never be overlooked.** **To be specific,** express delivery **can not only help** urban and rural consumers save valuable time and energy **but also enable them to** enjoy greater convenience in shopping, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** express companies **are supposed to offer stronger support and guidance for** green and efficient express delivery services. **On the other hand, it is advisable for** consumers **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
-      { en: 'express delivery volume', zh: '快递业务量' },
-      { en: 'rural express parcels', zh: '农村快递件数' },
+      { en: 'express delivery volume / rural express parcels', zh: '快递业务量 / 农村快递件数' },
       { en: 'more than doubled', zh: '翻了一倍多（12 → 30 十亿件）' },
-      { en: 'modern logistics services', zh: '现代物流服务' },
+      { en: 'save valuable time and energy / enjoy greater convenience', zh: '节省宝贵时间精力 / 享受更大便利' },
     ],
     antiPitfallTip:
       '防踩雷：单位是“10 亿件（billion）”，农村 12→30 才是 more than doubled，总体 51→83 不是翻倍！',
@@ -287,28 +283,27 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【静态柱/饼】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【静态柱/饼】 + 二段选【休闲/健康类】动词短语',
     slotMap: [
-      { label: '① 主题词', value: "residents' physical exercise" },
-      { label: '② 回扣首段数据(去模板!)', value: 'flexible exercise like working out alone or with friends + better physical fitness' },
+      { label: '① 主题词', value: "residents' physical exercise / regular physical exercise" },
+      { label: '② 两个动词好处(休闲健康表)', value: 'improve their physical fitness  +  relieve daily stress' },
       { label: '③ 受益人群', value: 'ordinary citizens' },
-      { label: '④ 双主体(A复数+B)', value: 'local communities / individuals' },
+      { label: '④ 双主体(A复数+B)', value: 'local communities  /  individuals' },
     ],
     templateModelEssay: {
       paragraphs: [
-        '**Given is a bar chart, clearly illustrating** the ways residents in a certain city take physical exercise. **Overall,** exercising alone **ranks first at** 54.3%, **followed closely by** working out with friends **at** 47.7%. **By contrast,** exercising with family **and** joining group activities **stand at** 23.9% **and** 15.8% **respectively.**',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** residents\' physical exercise. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** flexible exercise like working out alone or with friends. **To be specific,** regular workouts **can bring** ordinary citizens better physical fitness, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** local communities **are supposed to offer stronger support and guidance for** residents\' physical exercise. **On the other hand, it is advisable for** individuals **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**Given is a bar chart, clearly illustrating** the ways residents in a certain city take physical exercise. **Overall,** exercising alone **ranks first at** 54.3%, **followed closely by** working out with friends **at** 47.7%. **By contrast, the figures for** exercising with family **and** joining group activities **stand at** 23.9% **and** 15.8% **respectively.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** residents\' physical exercise. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** regular physical exercise **should never be overlooked.** **To be specific,** flexible workouts **can not only help** ordinary citizens improve their physical fitness **but also enable them to** relieve daily stress, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** local communities **are supposed to offer stronger support and guidance for** residents\' physical exercise. **On the other hand, it is advisable for** individuals **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
-      { en: 'exercising alone', zh: '独自锻炼' },
-      { en: 'working out with friends', zh: '与朋友一起锻炼' },
-      { en: 'exercising with family', zh: '与家人一起锻炼' },
-      { en: 'joining group activities', zh: '参加团体活动' },
+      { en: 'exercising alone / working out with friends', zh: '独自锻炼 / 与朋友一起锻炼' },
+      { en: 'exercising with family / joining group activities', zh: '与家人一起锻炼 / 参加团体活动' },
+      { en: 'improve physical fitness / relieve daily stress', zh: '增强体质 / 缓解日常压力' },
     ],
     antiPitfallTip:
-      '防踩雷：2021 也是总和超 100% 的多选柱状图（141.7%），用 ranks first at / stand at 100% 避雷！',
+      '防踩雷：2021 也是总和超 100% 的多选柱状图（141.7%），用 ranks first at / the figures for ... stand at 100% 避雷！',
   },
   {
     id: 'real-2020-e2-big',
@@ -335,25 +330,24 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【静态柱/饼（bar换pie）】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【静态饼图(pie)】 + 二段直接抄首段第1/3项动词化',
     slotMap: [
-      { label: '① 主题词', value: 'mobile reading among college students' },
-      { label: '② 回扣首段数据(去模板!)', value: 'learning knowledge and acquiring information on phones + convenient learning resources' },
+      { label: '① 主题词', value: 'mobile reading among college students / mobile reading' },
+      { label: '② 两个动词好处(抄首段!)', value: 'learn useful knowledge  +  acquire timely information' },
       { label: '③ 受益人群', value: 'college students' },
-      { label: '④ 双主体(A复数+B)', value: 'universities and digital platforms / college students' },
+      { label: '④ 双主体(A复数+B)', value: 'universities and digital platforms  /  college students' },
     ],
     templateModelEssay: {
       paragraphs: [
-        '**Given is a pie chart, clearly illustrating** the purposes of mobile reading among students in a certain university. **Overall,** learning knowledge **ranks first at** 59.5%, **followed by** killing time **at** 21.3%. **By contrast,** acquiring information **and** other purposes **stand at** 17.0% **and** 2.2% **respectively.**',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** mobile reading among college students. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** learning knowledge and acquiring information on mobile phones. **To be specific,** purposeful mobile reading **can bring** college students convenient learning resources, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** universities and digital platforms **are supposed to offer stronger support and guidance for** mobile reading. **On the other hand, it is advisable for** college students **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**Given is a pie chart, clearly illustrating** the purposes of mobile reading among students in a certain university. **Overall,** learning knowledge **ranks first at** 59.5%, **followed by** killing time **at** 21.3%. **By contrast, the figures for** acquiring information **and** other purposes **stand at** 17.0% **and** 2.2% **respectively.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** mobile reading among college students. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** mobile reading **should never be overlooked.** **To be specific,** purposeful mobile reading **can not only help** college students learn useful knowledge **but also enable them to** acquire timely information, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** universities and digital platforms **are supposed to offer stronger support and guidance for** mobile reading. **On the other hand, it is advisable for** college students **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'mobile reading', zh: '手机阅读' },
-      { en: 'learning knowledge', zh: '学习知识（59.5%）' },
-      { en: 'killing time', zh: '消磨时间（21.3%）' },
-      { en: 'acquiring information', zh: '获取信息（17.0%）' },
+      { en: 'learn useful knowledge', zh: '学习知识（直接抄自 59.5%）' },
+      { en: 'acquire timely information', zh: '获取信息（直接抄自 17.0%）' },
     ],
     antiPitfallTip:
       '防踩雷：饼图开头把 bar chart 换成 pie chart；59.5% 远高于 21.3%，写 followed by 即可不加 closely！',
@@ -390,24 +384,23 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【动态折线/表（一降两升）】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【动态对比柱(一降两升)】 + 二段选【教育/成长类】',
     slotMap: [
-      { label: '① 主题词', value: "college graduates' diverse choices" },
-      { label: '② 回扣首段数据(去模板!)', value: 'pursuing further study and starting a business + wider career opportunities' },
+      { label: '① 主题词', value: "college graduates' diverse choices / further education and entrepreneurship" },
+      { label: '② 两个动词好处(教育成长表)', value: 'develop deeper professional skills  +  seize wider career opportunities' },
       { label: '③ 受益人群', value: 'young graduates' },
-      { label: '④ 双主体(A复数+B)', value: 'universities / college graduates' },
+      { label: '④ 双主体(A复数+B)', value: 'universities  /  college graduates' },
     ],
     templateModelEssay: {
       paragraphs: [
         '**Given is a bar chart, clearly illustrating the striking changes in** college graduates\' choices **from** 2013 **to** 2018. **During this period,** the proportion of students hunting for a job **declined noticeably from** 68.1% **to** 60.7%. **Meanwhile, it is particularly noteworthy that** pursuing further study **rose steadily from** 26.3% **to** 34.0%, **while** starting a business **doubled from** 1.3% **to** 2.6%.',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** college graduates\' diverse choices. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** pursuing further study and starting a business. **To be specific,** further education and entrepreneurship **can bring** young graduates wider career opportunities, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** universities **are supposed to offer stronger support and guidance for** college graduates\' career planning. **On the other hand, it is advisable for** college graduates **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** college graduates\' diverse choices. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** further education and entrepreneurship **should never be overlooked.** **To be specific,** such paths **can not only help** young graduates develop deeper professional skills **but also enable them to** seize wider career opportunities, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** universities **are supposed to offer stronger support and guidance for** college graduates\' career planning. **On the other hand, it is advisable for** college graduates **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
-      { en: 'hunting for a job', zh: '就业 / 找工作' },
-      { en: 'pursuing further study', zh: '升学 / 深造' },
-      { en: 'starting a business / entrepreneurship', zh: '创业' },
+      { en: 'hunting for a job / pursuing further study', zh: '就业 / 升学' },
+      { en: 'starting a business / doubled from 1.3% to 2.6%', zh: '创业 / 从 1.3% 翻倍至 2.6%' },
       { en: 'declined noticeably from ... to ...', zh: '从……明显下降至……' },
     ],
     antiPitfallTip:
@@ -439,27 +432,27 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【静态柱/饼（pie）】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【静态饼图(pie)】 + 二段直接回扣特色/服务/环境',
     slotMap: [
-      { label: '① 主题词', value: "consumers' pursuit of quality dining" },
-      { label: '② 回扣首段数据(去模板!)', value: 'distinctive features, quality service, and pleasant surroundings + enjoyable dining experiences' },
+      { label: '① 主题词', value: "consumers' pursuit of quality dining / quality dining services" },
+      { label: '② 两个动词好处(抄首段前3项!)', value: 'enjoy distinctive dishes and quality service  +  experience pleasant surroundings' },
       { label: '③ 受益人群', value: 'ordinary consumers' },
-      { label: '④ 双主体(A复数+B)', value: 'restaurants and relevant departments / consumers' },
+      { label: '④ 双主体(A复数+B)', value: 'restaurants and relevant departments  /  consumers' },
     ],
     templateModelEssay: {
       paragraphs: [
-        '**Given is a pie chart, clearly illustrating** the factors consumers consider when choosing restaurants. **Overall,** distinctive features **rank first at** 36.3%, **followed by** service **at** 26.8% **and** surroundings **at** 24.2%. **By contrast,** price **and** other factors **stand at** 8.0% **and** 4.7% **respectively.**',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** consumers\' pursuit of quality dining. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** distinctive features, quality service, and pleasant surroundings. **To be specific,** better restaurants **can bring** ordinary consumers enjoyable dining experiences, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** restaurants and relevant departments **are supposed to offer stronger support and guidance for** quality dining services. **On the other hand, it is advisable for** consumers **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**Given is a pie chart, clearly illustrating** the factors consumers consider when choosing restaurants. **Overall,** distinctive features **rank first at** 36.3%, **followed by** service **at** 26.8% **and** surroundings **at** 24.2%. **By contrast, the figures for** price **and** other factors **stand at** 8.0% **and** 4.7% **respectively.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** consumers\' pursuit of quality dining. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** quality dining services **should never be overlooked.** **To be specific,** better restaurants **can not only help** ordinary consumers enjoy distinctive dishes and quality service **but also enable them to** experience pleasant surroundings, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** restaurants and relevant departments **are supposed to offer stronger support and guidance for** quality dining services. **On the other hand, it is advisable for** consumers **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'distinctive features', zh: '特色（复数，配 rank first at 不加 s！）' },
       { en: 'service / surroundings / price', zh: '服务 / 环境 / 价格' },
-      { en: 'quality dining services', zh: '高品质餐饮服务' },
+      { en: 'enjoy distinctive dishes / experience pleasant surroundings', zh: '享用特色菜品 / 体验舒适环境' },
     ],
     antiPitfallTip:
-      '防踩雷：distinctive features 是复数主语，首段动词用 rank first at（去掉 s）！抓“特色+服务+环境”三大高项对比“价格 8%”，逻辑极顺。',
+      '防踩雷：distinctive features 是复数主语，首段动词用 rank first at（去掉 s）！二段直接把首段前三名（特色、服务、环境）织进去，扣题极强！',
   },
   {
     id: 'real-2017-e2-big',
@@ -496,28 +489,27 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【动态折线/表（双线齐升）】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【动态双线齐升】 + 二段选【文化/社会类】动词短语',
     slotMap: [
-      { label: '① 主题词', value: 'visiting museums' },
-      { label: '② 回扣首段数据(去模板!)', value: 'visiting museums and public culture + rich cultural knowledge' },
+      { label: '① 主题词', value: 'visiting museums / public cultural services' },
+      { label: '② 两个动词好处(文化社会表)', value: 'broaden their horizons  +  enrich their spiritual life' },
       { label: '③ 受益人群', value: 'ordinary citizens' },
-      { label: '④ 双主体(A复数+B)', value: 'museums and relevant departments / individuals' },
+      { label: '④ 双主体(A复数+B)', value: 'museums and relevant departments  /  individuals' },
     ],
     templateModelEssay: {
       paragraphs: [
         '**Given is a line chart, clearly illustrating the striking changes in** China\'s museums and museum visitors **from** 2013 **to** 2015. **During this period,** the number of museums **rose steadily from** 4,165 **to** 4,692. **Meanwhile, it is particularly noteworthy that** museum visitors **climbed sharply from** 637.8 million **to** 781.1 million.',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** visiting museums. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** visiting museums and public culture. **To be specific,** museum visits **can bring** ordinary citizens rich cultural knowledge, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** museums and relevant departments **are supposed to offer stronger support and guidance for** public cultural services. **On the other hand, it is advisable for** individuals **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** visiting museums. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** public cultural services **should never be overlooked.** **To be specific,** museum visits **can not only help** ordinary citizens broaden their horizons **but also enable them to** enrich their spiritual life, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** museums and relevant departments **are supposed to offer stronger support and guidance for** public cultural services. **On the other hand, it is advisable for** individuals **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'the number of museums', zh: '博物馆数量' },
       { en: '637.8 million to 781.1 million', zh: '6.378 亿人次至 7.811 亿人次（十万=0.1 million）' },
-      { en: 'visiting museums / museum visits', zh: '参观博物馆' },
-      { en: 'public cultural services', zh: '公共文化服务' },
+      { en: 'broaden their horizons / enrich their spiritual life', zh: '开阔眼界 / 丰富精神生活' },
     ],
     antiPitfallTip:
-      '防踩雷：原图参观人数单位是“十万人次”，6378 个十万 = 637.8 million（约 6.38 亿），千万别直接写成 6,378 visitors！',
+      '防踩雷：原图参观人数单位是“十万人次”，6378 个十万 = 637.8 million（约 6.38 亿），千万别写成 6,378 visitors！',
   },
   {
     id: 'real-2026-e1-big',
@@ -553,27 +545,27 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         },
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【双图表变体（Given are two charts）】 + 二三段闭环',
+    templateRecipe: '大作文融合定稿 → 首段【双图表】 + 二三段回扣“安全与价格”痛点',
     slotMap: [
-      { label: '① 主题词', value: 'smart elderly-care robots' },
-      { label: '② 回扣首段数据(去模板!)', value: 'safety and affordability in elderly-care robots + reliable daily care' },
+      { label: '① 主题词', value: 'smart elderly-care robots / smart elderly care' },
+      { label: '② 两个动词好处', value: 'receive reliable daily care  +  relieve family caregiving burdens' },
       { label: '③ 受益人群', value: 'aging families' },
-      { label: '④ 双主体(A复数+B)', value: 'manufacturers and relevant departments / families' },
+      { label: '④ 双主体(A复数+B)', value: 'manufacturers and relevant departments  /  families' },
     ],
     templateModelEssay: {
       paragraphs: [
         '**Given are two charts, clearly illustrating** consumers\' acceptance of and primary concerns about elderly-care robots. **In the left pie chart,** over 72% show full (39.3%) or partial (32.8%) acceptance, **while** 27.9% reject them. **In the right bar chart,** safety **ranks first at** 46.3%, **followed by** price **at** 24.9% **and** convenience **at** 10.7%.',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** smart elderly-care robots. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** safety and affordability in smart elderly care. **To be specific,** safe and affordable robots **can bring** aging families reliable daily care, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** manufacturers and relevant departments **are supposed to offer stronger support and safety guidance for** elderly-care robots. **On the other hand, it is advisable for** families **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** smart elderly-care robots. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** smart elderly care **should never be overlooked.** **To be specific,** safe and affordable robots **can not only help** aging families receive reliable daily care **but also enable them to** relieve family caregiving burdens, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** manufacturers and relevant departments **are supposed to offer stronger support and safety guidance for** elderly-care robots. **On the other hand, it is advisable for** families **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'elderly-care robots / smart elderly care', zh: '养老机器人 / 智慧养老' },
       { en: 'full or partial acceptance', zh: '完全或部分接受（合计 72.1%）' },
-      { en: 'safe and affordable robots', zh: '安全且价格亲民的机器人（回扣柱图痛点！）' },
+      { en: 'safe and affordable robots / safety guidance', zh: '安全亲民的机器人 / 安全规范引导（回扣柱图痛点！）' },
     ],
     antiPitfallTip:
-      '防踩雷：饼图 39.3%+32.8%=72.1% 才过半；且在二三段顺手塞进 safe and affordable / safety guidance 回扣柱图第一关注点“安全与价格”，瞬间满档！',
+      '防踩雷：饼图 39.3%+32.8%=72.1% 才过半；三段首句 deserves our attention and further consideration 完美衔接“安全与价格顾虑”！',
   },
   {
     id: 'real-2025-e1-big',
@@ -596,24 +588,24 @@ export const REAL_BIG_EXAMS: RealExamPrompt[] = [
         ['2023', '145.9', '98.2', '103.4'],
       ],
     },
-    templateRecipe: '大作文模板 → 首段选【动态折线/表（chart换table）】 + 极性选【正向默认】',
+    templateRecipe: '大作文融合定稿 → 首段【动态表格(Given is a table)】 + 二段选【科技/消费类】',
     slotMap: [
-      { label: '① 主题词', value: 'modern household appliances' },
-      { label: '② 回扣首段数据(去模板!)', value: 'modern appliances like air conditioners + greater daily comfort' },
+      { label: '① 主题词', value: 'modern household appliances / smart home devices' },
+      { label: '② 两个动词好处(科技消费表)', value: 'save time on household chores  +  enjoy greater daily comfort' },
       { label: '③ 受益人群', value: 'ordinary families' },
-      { label: '④ 双主体(A复数+B)', value: 'relevant companies / consumers' },
+      { label: '④ 双主体(A复数+B)', value: 'relevant companies  /  consumers' },
     ],
     templateModelEssay: {
       paragraphs: [
-        '**Given is a table, clearly illustrating the striking changes in** the ownership of major household appliances per 100 households in China **from** 2014 **to** 2023. **During this period,** air conditioners **nearly doubled, climbing sharply from** 75.2 **to** 145.9. **Meanwhile,** washing machines **and** refrigerators **rose steadily from** 83.7 **and** 85.5 **to** 98.2 **and** 103.4 **respectively.**',
-        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** modern household appliances. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** modern appliances like air conditioners. **To be specific,** modern appliances **can bring** ordinary families greater daily comfort, **arouse their passion for a better life, and help them improve their overall well-being.**',
-        '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** relevant companies **are supposed to offer stronger support and guidance for** green and smart household appliances. **On the other hand, it is advisable for** consumers **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+        '**Given is a table, clearly illustrating the striking changes in** the ownership of major household appliances per 100 households in China **from** 2014 **to** 2023. **During this period,** air conditioners **nearly doubled, climbing sharply from** 75.2 **to** 145.9. **Meanwhile, the figures for** washing machines **and** refrigerators **rose steadily from** 83.7 **and** 85.5 **to** 98.2 **and** 103.4 **respectively.**',
+        '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** modern household appliances. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** smart home devices **should never be overlooked.** **To be specific,** modern appliances **can not only help** ordinary families save time on household chores **but also enable them to** enjoy greater daily comfort, **thus contributing to their overall well-being.**',
+        '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** relevant companies **are supposed to offer stronger support and guidance for** green and smart household appliances. **On the other hand, it is advisable for** consumers **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
       ],
     },
     safeVocab: [
       { en: 'major household appliances', zh: '主要家用电器（上位词统称）' },
       { en: 'air conditioners / washing machines / refrigerators', zh: '空调 / 洗衣机 / 电冰箱' },
-      { en: 'nearly doubled', zh: '几乎翻倍（75.2 → 145.9）' },
+      { en: 'save time on household chores / enjoy greater daily comfort', zh: '节省家务时间 / 享受更舒适的日常生活' },
     ],
     antiPitfallTip:
       '防踩雷：题干是 table 不是 chart，开头务必用 Given is a table！',

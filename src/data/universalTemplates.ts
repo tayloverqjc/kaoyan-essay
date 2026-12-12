@@ -10,18 +10,18 @@ import { EssayItem } from '../types';
  */
 
 const BIG_P1_STATIC = {
-  en: '**Given is a bar chart, clearly illustrating** people\'s views on children\'s outdoor activities. **Overall,** satisfying curiosity **ranks first at** 54.6%, **followed closely by** fostering observation skills **at** 54.5%. **By contrast,** improving physical fitness **and** enhancing parent-child interaction **stand at** 37.2% **and** 33.2% **respectively.**',
-  zh: '所给是一幅柱状图，清晰展示了人们对儿童户外活动的看法。总体而言，满足好奇心以54.6%高居首位，紧随其后的是促进观察力，达到54.5%。相比之下，强身健体和增强亲子互动分别达到37.2%和33.2%。',
+  en: '**Given is a bar chart, clearly illustrating** people\'s views on children\'s outdoor activities. **Overall,** satisfying curiosity **ranks first at** 54.6%, **followed closely by** fostering observation skills **at** 54.5%. **By contrast, the figures for** physical fitness **and** parent-child interaction **stand at** 37.2% **and** 33.2% **respectively.**',
+  zh: '所给是一幅柱状图，清晰展示了人们对儿童户外活动的看法。总体而言，满足好奇心以54.6%高居首位，紧随其后的是促进观察力，达到54.5%。相比之下，强身健体和亲子互动的比例分别达到37.2%和33.2%。',
 };
 
 const BIG_P2_POSITIVE = {
-  en: '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** children\'s outdoor activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area.** **For another, compared with the past, an increasing number of people have realized the significance of** satisfying curiosity and fostering observation skills. **To be specific,** such activities **can bring** children better physical fitness, **arouse their passion for a better life, and help them improve their overall well-being.**',
-  zh: '显然，上述内容揭示了关于儿童户外活动的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这为该领域提供了坚实的条件与丰富的选择。另一方面，与过去相比，越来越多的人已经意识到满足好奇心和培养观察力的重要性。具体而言，这类活动能够带给孩子们更好的身体素质，激发他们对美好生活的热情，并帮助他们提升整体身心健康。',
+  en: '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** children\'s outdoor activities. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices.** **For another, the practical value of** outdoor activities **should never be overlooked.** **To be specific,** such activities **can not only help** children satisfy their curiosity **but also enable them to** foster their observation skills, **thus contributing to their overall well-being.**',
+  zh: '显然，上述内容揭示了关于儿童户外活动的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是生活水平的提高与社会的快速发展，这促使人们追求更高的生活质量并享有更广泛的选择。另一方面，户外活动的实际价值绝不容忽视。具体而言，这类活动不仅能帮助孩子们满足好奇心，还能促使他们培养观察力，从而有助于提升他们的整体身心健康。',
 };
 
 const BIG_P3_POSITIVE = {
-  en: '**In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread.** **On the one hand,** schools and communities **are supposed to offer stronger support and guidance for** children\'s outdoor activities. **On the other hand, it is advisable for** parents **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
-  zh: '归根结底，我坚信这一积极现象将会越来越普及。一方面，学校和社区应该为儿童户外活动提供更有力的支持与引导。另一方面，建议家长在这方面做出积极而理性的努力，从而让我们共同建设一个更加和谐且充满活力的社会。',
+  en: '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** schools and communities **are supposed to offer stronger support and guidance for** children\'s outdoor activities. **On the other hand, it is advisable for** parents **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+  zh: '归根结底，我坚信这一现象值得我们的关注与进一步思考。一方面，学校和社区应该为儿童户外活动提供更有力的支持与引导。另一方面，建议家长在这方面做出积极而理性的努力，从而让我们共同建设一个更加和谐且充满活力的社会。',
 };
 
 const SMALL_P1_ACTIVITY_LETTER = {
@@ -44,12 +44,12 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
     id: 'tpl-big',
     category: 'template',
     number: 1,
-    title: '大作文唯一通用模板（零造句闭环二三段 + 首段旁局部切）',
-    subtype: '大作文真·1 篇通杀 · 只填主题词与人群',
-    functions: ['二三段90%闭环焊死', '首段4题型局部切', '零临场造句'],
+    title: '大作文唯一通用模板（终极融合定稿版 + 首段旁局部切）',
+    subtype: '大作文真·1 篇通杀 · 8 种五档句式约 200 词',
+    functions: ['二三段融合定稿', '首段4题型局部切', '静动态/正负面全通杀'],
     isNewSyllabus: true,
     directions:
-      '【大作文只背这 1 篇！】直接点正文「第 1 段」旁边的按钮切换静态表/动态表/图画/新大纲材料——你会亲眼看到：第 2 段和第 3 段一个字母都不变！而且二三段已做成闭环默写体，考场无需自己临场编动词短语，只填题干【主题词】与【人群/双主体】直接成文！',
+      '【大作文只背这 1 篇定稿！】直接点正文「第 1 段」旁边的按钮切换静态表/动态表/图画/新大纲材料——第 2 段和第 3 段一个字母都不变！全篇融齐 8 种高分句式、精准落点约 200 词，静态题直接抄首段前两项填进二段，动态题可查下方 4 大领域极简动词短语！',
     promptMaterial: {
       type: 'bar_chart',
       title: '某项关于儿童户外活动看法的调查（2026 英二真题 · 静态/多选柱图）',
@@ -68,37 +68,37 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
       ],
     },
     topicAnalysis:
-      '★ 为什么这版“既能闭眼默写，又能避开空洞模板压分”？\n1. 二段「谜底就在谜面上」数据回扣（白捡 1.5–2 分，零额外造词！）：你第一段本来就写过图表的第 1、2 名（如 2026 的 satisfying curiosity / fostering observation skills / physical fitness），直接把它们“抄”进二段的 `realized the significance of [首段第1名/核心亮点]` 和 `can bring [人群] [贴题具体好处，实在想不出才用 great benefits 保底]`！既不增加 1 个字的背诵量，又能让阅卷老师一眼看到你在“解读图表数据”！\n2. 细节避坑：若图里第 1 名是“看电视”这类具体消遣（如 2025 老人休闲），别硬写 `significance of watching TV`，换成第 2 名或打包短语（如 `simple pastimes like walking and reading`）。\n3. 主语从句通杀四题型：二段开头 `What is presented above, apparently, reveals...` 无论前面是柱图、折线、表格、图画还是新大纲文字材料，100% 严丝合缝且永用单数 `reveals`；结尾 `help them improve their overall well-being` 地道自然、零拼写隐患。',
+      '★ 终极融合定稿 4 大硬核优势：\n1. 静态首段补齐 `the figures for 【C】 and 【D】 stand at`，语法滴水不漏且可直接填名词；二段首句用主语从句 `What is presented above, apparently, reveals...`，图表/图画/材料全通杀且永用单数！\n2. 原因一删掉容易违和的“科技进步”，改为 `rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices`，10 年全题材 100% 自然贴合且保留五档非限制性定语从句！\n3. 原因二用 `the practical value of 【主题词】 should never be overlooked` + `can not only help 【人群】 【好处1】 but also enable them to 【好处2】, thus contributing to their overall well-being`——静态调查题直接把首段第 1、2 项动词化搬进来，动态题直接从下方 4 大领域（教育/休闲健康/科技消费/文化社会）挑 1 组极简短语！\n4. 三段首句用 `this phenomenon deserves our attention and further consideration`，彻底避开静态图“无依据预测趋势”的毛病，正向/负面一句通杀！（⚠️遇到负面话题时，三段第 2 句务必点下方【负面问题微调】换为 `take effective measures to address`，切忌写出“支持负面现象”！）',
     outline: [
       {
         section: '首段 · 静态/多选数据三句法（右侧可局部切 4 题型）',
         sentenceHint: '3 句 · 约 47 词',
-        steps: ['Given is a bar/pie chart 交代标题', '第1名 ranks first at + 第2名 followed closely by', 'By contrast 后两项 stand at ... respectively'],
+        steps: ['Given is a bar/pie chart 交代标题', '第1名 ranks first at + 第2名 followed closely by', 'By contrast, the figures for C and D stand at ... respectively'],
       },
       {
-        section: '二段 · 唯一闭环双引擎 + 抄首段数据回扣（全题型纹丝不动！）',
-        sentenceHint: '5 句 · 约 86 词',
-        steps: ['What is presented above 揭示现象 + 设问', 'For one thing 经济科技提供坚实条件与丰富选择（0槽位！）', 'For another 抄首段第1/2名回扣解读 + improve their overall well-being'],
+        section: '二段 · 终极融合双引擎（全题型纹丝不动！）',
+        sentenceHint: '5 句 · 约 96 词',
+        steps: ['What is presented above 揭示现象 + 设问', 'For one thing 生活水平提高与社会进步（0槽位！）', 'For another 实际价值不容忽视 + not only help ... enable ... thus contributing'],
       },
       {
-        section: '三段 · 唯一闭环总结与双主体建议（全题型纹丝不动！）',
-        sentenceHint: '3 句 · 约 55 词',
-        steps: ['In the final analysis 现象愈发普及（0槽位！）', '复数主体 A 提供更有力支持与引导（只填主体A+主题词）', '主体 B 积极理性努力 + 和谐活力社会（只填主体B）'],
+        section: '三段 · 稳健评论与双主体建议（全题型纹丝不动！）',
+        sentenceHint: '3 句 · 约 58 词',
+        steps: ['In the final analysis 值得关注与深思（正负通杀！）', '复数主体 A 提供支持与引导（负面换 take effective measures to address）', '主体 B 积极理性努力 + 和谐活力社会'],
       },
     ],
     vocab: [
+      { term: 'the figures for ... stand at ... respectively', pos: 'phr.', meaning: '……的比例分别达到……（语法最严密，单选/多选通杀）' },
       { term: 'What is presented above ... reveals', pos: 'phr.', meaning: '上述内容揭示了……（主语从句，图表/图画/材料全通杀且永用单数）' },
-      { term: 'a noteworthy phenomenon concerning', pos: 'phr.', meaning: '关于……的一个值得关注的现象（静/动态全自洽）' },
-      { term: 'provided solid conditions and rich choices', pos: 'phr.', meaning: '提供了坚实的条件与丰富的选择（零造句宏观原因）' },
-      { term: 'improve their overall well-being', pos: 'phr.', meaning: '提升他们的整体身心健康/福祉（比 promote 更地道自然）' },
-      { term: 'become increasingly widespread', pos: 'phr.', meaning: '变得越来越普及（三段正向判断）' },
-      { term: 'offer stronger support and guidance for', pos: 'phr.', meaning: '为……提供更有力的支持与引导（万能宏观建议）' },
-      { term: 'make active and rational efforts in this regard', pos: 'phr.', meaning: '在这方面做出积极而理性的努力（万能个体建议）' },
-      { term: 'ranks first at / stand at ... respectively', pos: 'phr.', meaning: '高居首位达到 / 分别达到（单选/多选零雷区）' },
+      { term: 'pursue a better quality of life', pos: 'phr.', meaning: '追求更高的生活质量（二段原因一地道表达）' },
+      { term: 'enjoy a wider range of choices', pos: 'phr.', meaning: '享有更广泛的选择（二段原因一地道表达）' },
+      { term: 'should never be overlooked', pos: 'v.', meaning: '绝不容忽视（被动情态高分强调句干）' },
+      { term: 'thus contributing to their overall well-being', pos: 'phr.', meaning: '从而有助于提升他们的整体身心健康（分词结果状语亮点）' },
+      { term: 'deserves our attention and further consideration', pos: 'phr.', meaning: '值得我们的关注与进一步思考（静态/动态/正负一句通杀）' },
+      { term: 'take effective measures to address', pos: 'phr.', meaning: '采取有效措施解决……（负面话题三段必换动词，防逻辑错误！）' },
     ],
     essay: {
       paragraphs: [BIG_P1_STATIC, BIG_P2_POSITIVE, BIG_P3_POSITIVE],
-      wordCount: 202,
+      wordCount: 201,
     },
     templateConfig: {
       kind: 'big',
@@ -129,7 +129,7 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
           outlineSection: {
             section: '首段 · 静态/多选数据三句法',
             sentenceHint: '3 句 · 约 47 词',
-            steps: ['Given is a bar/pie chart 交代标题', '第1名 ranks first at + 第2名 followed closely by', 'By contrast 后两项 stand at ... respectively'],
+            steps: ['Given is a bar/pie chart 交代标题', '第1名 ranks first at + 第2名 followed closely by', 'By contrast, the figures for C and D stand at ... respectively'],
           },
         },
         {
@@ -213,51 +213,53 @@ export const UNIVERSAL_TEMPLATES: EssayItem[] = [
         {
           id: 'positive',
           label: '正向/中性（90%真题默认）',
-          hint: '90% 英二真题直接默写这套二三段：把首段刚写过的第 1、2 名顺手抄进 For another 与 can bring [人群] [贴题好处]（忘词再用 great benefits 保底），立刻消掉模板感！',
+          hint: '90% 英二真题直接默写这套二三段：静态题把首段第 1、2 项动词化填进 not only help ... but also enable them to ...；动态题从下方 4 大领域短语表直接挑 1 组！',
           p2: BIG_P2_POSITIVE,
           p3: BIG_P3_POSITIVE,
           outlineP2: {
-            section: '二段 · 唯一闭环双引擎 + 抄首段数据回扣',
-            sentenceHint: '5 句 · 约 86 词',
-            steps: ['What is presented above 揭示现象 + 设问', 'For one thing 经济科技提供条件与选择（0槽位）', 'For another 抄首段第1名/亮点 + 贴题好处 + improve their overall well-being'],
+            section: '二段 · 终极融合双引擎（全题型 100% 锁死）',
+            sentenceHint: '5 句 · 约 96 词',
+            steps: ['What is presented above 揭示现象 + 设问', 'For one thing 生活水平提高与社会进步（0槽位）', 'For another practical value 不容忽视 + not only help ... enable ... thus contributing'],
           },
           outlineP3: {
-            section: '三段 · 唯一闭环总结与双主体建议',
-            sentenceHint: '3 句 · 约 55 词',
-            steps: ['In the final analysis 现象愈发普及（0槽位）', '复数主体 A 提供支持与引导', '主体 B 积极理性努力 + 和谐活力社会'],
+            section: '三段 · 稳健评论与双主体建议',
+            sentenceHint: '3 句 · 约 58 词',
+            steps: ['In the final analysis 值得关注与深思（0槽位）', '复数主体 A 提供支持与引导', '主体 B 积极理性努力 + 和谐活力社会'],
           },
         },
         {
           id: 'negative',
           label: '负面问题微调',
-          hint: '若考负面现象（如沉迷手机/食物浪费），句架依然不变，仅镜像翻转 3 处极性词（led...to / overlooked...weaken...harm / deserves our sustained attention）！',
+          hint: '⚠️ 遇到负面题（沉迷手机/食物浪费/高压等）：三段首句和尾句照旧一字不改！重点只改 3 处——①二段 led many people to；②二段 negative impact + bring potential risks / weaken / thus harming；③三段第 2 句务必换 take effective measures to address（绝不能写 support 负面现象！）。',
           p2: {
-            en: '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** children\'s excessive screen time. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has led many people to spend excessive time on** digital devices. **For another, compared with the past, an increasing number of people have overlooked the negative impact of** excessive screen time. **To be specific,** this habit **can bring** children **potential risks, weaken their passion for a healthy life, and harm their overall well-being.**',
-            zh: '显然，上述内容揭示了关于儿童屏幕时间过长的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是经济与科技的飞速发展，这导致许多人在数字设备上花费过多时间。另一方面，与过去相比，越来越多的人忽视了屏幕时间过长的负面影响。具体而言，这一习惯会给孩子们带来潜在风险，削弱他们对健康生活的热情，并损害他们的身心健康。',
+            en: '**What is presented above, apparently, reveals a noteworthy phenomenon concerning** children\'s excessive screen time. **Then, what accounts for it?** **For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has led many people to rely too heavily on** digital devices. **For another, the negative impact of** excessive screen time **should never be overlooked.** **To be specific,** this habit **can not only bring** children **potential risks but also weaken their passion for a healthy life, thus harming their overall well-being.**',
+            zh: '显然，上述内容揭示了关于儿童屏幕时间过长的一个值得关注的现象。那么，是什么导致了这一现象呢？一方面，近年来当代社会的典型特征是生活水平的提高与社会的快速发展，这导致许多人过度依赖数字设备。另一方面，屏幕时间过长的负面影响绝不容忽视。具体而言，这一习惯不仅会给孩子们带来潜在风险，还会削弱他们对健康生活的热情，从而损害他们的整体身心健康。',
           },
           p3: {
-            en: '**In the final analysis, I am convinced that this issue deserves our sustained attention.** **On the one hand,** schools and parents **are supposed to offer stronger guidance to address** excessive screen time. **On the other hand, it is advisable for** young people **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
-            zh: '归根结底，我坚信这一问题值得我们持续关注。一方面，学校和家长应该提供更有力的引导来解决屏幕时间过长的问题。另一方面，建议年轻人在这方面做出积极而理性的努力，从而让我们共同建设一个更加和谐且充满活力的社会。',
+            en: '**In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration.** **On the one hand,** schools and parents **are supposed to take effective measures to address** excessive screen time. **On the other hand, it is advisable for** young people **to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.**',
+            zh: '归根结底，我坚信这一现象值得我们的关注与进一步思考。一方面，学校和家长应该采取有效措施来解决屏幕时间过长的问题。另一方面，建议年轻人在这方面做出积极而理性的努力，从而让我们共同建设一个更加和谐且充满活力的社会。',
           },
           outlineP2: {
-            section: '二段 · 同款 5 句骨架（负面极性镜像）',
-            sentenceHint: '5 句 · 约 90 词',
-            steps: ['What is presented above 揭示现象 + 设问（原封不动）', 'For one thing 负面微调（led many people to spend excessive time on）', 'For another 忽视负面影响 + 带来风险/削弱热情/损害健康'],
+            section: '二段 · 同款融合骨架（负面极性镜像）',
+            sentenceHint: '5 句 · 约 95 词',
+            steps: ['What is presented above 揭示现象 + 设问（原封不动）', 'For one thing 负面微调（which has led many people to rely too heavily on）', 'For another negative impact 不容忽视 + bring potential risks / weaken / thus harming'],
           },
           outlineP3: {
-            section: '三段 · 同款双主体建议（负面极性镜像）',
-            sentenceHint: '3 句 · 约 53 词',
-            steps: ['In the final analysis 值得持续关注', '主体 A 提供引导解决该问题（offer stronger guidance to address）', '主体 B 积极理性努力 + 和谐活力社会（原封不动）'],
+            section: '三段 · 同款双主体建议（⚠️切勿支持负面现象！）',
+            sentenceHint: '3 句 · 约 57 词',
+            steps: ['In the final analysis 值得关注与深思（与正向 100% 相同！）', '主体 A 采取有效措施解决（take effective measures to address）', '主体 B 积极理性努力 + 和谐活力社会（原封不动）'],
           },
         },
       ],
     },
-    extraExpressionsIntro: '考场微调小抄（首段遇到特殊图形或二段想换个人例证时 1 秒取用）：',
+    extraExpressionsIntro: '动态图 / 无现成好处时的「4 大领域极简动词短语表」（直接填入 help 【人群】 【动词1】 but also enable them to 【动词2】，零重复不加新模板！）：',
     extraExpressions: [
-      { zh: '双图表首段（如 26 英一养老机器人饼+柱）', en: 'Given are two charts, clearly illustrating [总标题]. In the left pie chart, over 72% show acceptance, while 27.9% reject them. In the right bar chart, safety ranks first at 46.3%, followed by price (24.9%) and convenience (10.7%).' },
-      { zh: '双柱/双线第 3 句（如 22 农村快递翻倍）', en: 'Meanwhile, it is particularly noteworthy that [对象B] more than doubled, climbing sharply from [X] to [Y].' },
-      { zh: '图画+图表复合题首段（左图+右表）', en: 'The left drawing shows a vivid scene, in which there is [主体] [doing]. Meanwhile, the right chart clearly illustrates that [直接接静态或动态数据句].' },
-      { zh: '三段复数主体 A 速选（永远配 are supposed to 零单复数错！）', en: '教育儿童：schools and communities | 养老生活：local communities | 高校青春：universities | 消费科技：relevant companies | 公共社会：relevant departments' },
+      { zh: '【教育 / 成长类】如 26户外 / 24劳动 / 20手机学习 / 19升学', en: 'acquire useful knowledge  +  develop practical skills（有图表词优先直接抄图表词！）' },
+      { zh: '【休闲 / 健康类】如 25老人休闲 / 23健康素养 / 21体育锻炼', en: 'relieve daily stress  +  stay physically and mentally active（健康题也可用 prevent common diseases + build healthy lifestyles）' },
+      { zh: '【科技 / 消费类】如 22快递 / 26养老机器人 / 25家电 / 18选餐厅', en: 'save valuable time and energy  +  enjoy greater convenience' },
+      { zh: '【文化 / 社会类】如 17博物馆 / 传统文化 / 绿色出行', en: 'broaden their horizons  +  enrich their spiritual life' },
+      { zh: '【双图表 / 复合题首段速查】26英一饼+柱 / 左图+右表', en: 'Given are two charts, clearly illustrating [总标题]. In the left pie chart, ... In the right bar chart, ... | The left drawing shows a vivid scene, in which there is [人] [doing]. Meanwhile, the right chart clearly illustrates that ...' },
+      { zh: '【三段复数主体 A 速选 & 进阶替换】永远配 are supposed to', en: '教育：schools and communities | 养老：local communities | 高校：universities | 消费科技：relevant companies | 公共社会：relevant departments（考场有余力也可把尾句 make active and rational efforts in this regard 换为 take practical steps to [具体措施]）' },
     ],
     goodSentences: [
       {

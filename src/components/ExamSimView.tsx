@@ -19,10 +19,10 @@ interface ExamSimViewProps {
 
 const SKELETON_PATTERNS = [
   { label: '图表/表格/材料引入', re: /\b(given is|given are|illustrat|table|chart|graph|drawing|excerpt|clearly)\b/i },
-  { label: '趋势/占比精准表达', re: /\b(ranks first|tops the list|stands? at|followed (?:closely )?by|doubled|percentage points|fluctuated|steadily|sharply|accelerated|respectively)\b/i },
+  { label: '趋势/占比精准表达', re: /\b(ranks? first|tops the list|figures? for|stands? at|followed (?:closely )?by|doubled|percentage points|fluctuated|steadily|sharply|accelerated|respectively)\b/i },
   { label: '揭示现象与设问过渡', re: /\b(what is presented above|associated with|noteworthy (?:phenomenon|trend)|reveals?|reflects?|phenomenon|accounts for|what resulted in)\b/i },
-  { label: '零造句双引擎/排比', re: /\b(for one thing|for another|characterized by|solid conditions|rich choices|compared with|a case in point|arouse|overall well-being|to begin with|in addition|moreover|deeply impressed)\b/i },
-  { label: '高分总结与双主体建议', re: /\b(in the final analysis|increasingly widespread|sustained attention|supposed to|offer stronger|advisable for|active and rational efforts|looking forward to|for the purpose of|harmonious and vibrant)\b/i },
+  { label: '融合双引擎/并列结果状语', re: /\b(for one thing|for another|characterized by|living standards|practical value|overlooked|not only|enable|contributing to|overall well-being|to begin with|in addition|moreover|deeply impressed)\b/i },
+  { label: '稳健评论与双主体建议', re: /\b(in the final analysis|further consideration|supposed to|offer stronger|effective measures|advisable for|active and rational efforts|practical steps|looking forward to|for the purpose of|harmonious and vibrant)\b/i },
 ];
 
 export const ExamSimView: React.FC<ExamSimViewProps> = ({
@@ -713,10 +713,10 @@ export const ExamSimView: React.FC<ExamSimViewProps> = ({
               <div className="template-cheat-box">
                 {selectedReal.category === 'big' ? (
                   <>
-                    <p><strong>首段（静态/多选）：</strong>Given is a bar/pie chart, clearly illustrating [标题]. Overall, [A] ranks first at [X%], followed closely by [B] at [Y%]. By contrast, [C] and [D] stand at [Z%] and [W%] respectively.</p>
+                    <p><strong>首段（静态/多选）：</strong>Given is a bar/pie chart, clearly illustrating [标题]. Overall, [A] ranks first at [X%], followed closely by [B] at [Y%]. By contrast, the figures for [C] and [D] stand at [Z%] and [W%] respectively.</p>
                     <p><strong>首段（动态/表格）：</strong>Given is a line chart/table, clearly illustrating the striking changes in [主题] from [年1] to [年2]. During this period, [A] rose steadily / more than doubled from [X] to [Y].</p>
-                    <p><strong>二段（抄首段数据回扣默写）：</strong>What is presented above, apparently, reveals a noteworthy phenomenon concerning [主题词]. Then, what accounts for it? For one thing, in recent years, contemporary society has been characterized by rapid economic and technological progress, which has provided solid conditions and rich choices in this area. For another, compared with the past, an increasing number of people have realized the significance of [抄首段第1名/核心亮点]. To be specific, [主题词] can bring [人群] [贴题好处/首段第2名，忘词用 great benefits 保底], arouse their passion for a better life, and help them improve their overall well-being.</p>
-                    <p><strong>三段（零造句双主体建议）：</strong>In the final analysis, I am convinced that this positive phenomenon will become increasingly widespread. On the one hand, [复数主体A] are supposed to offer stronger support and guidance for [主题词]. On the other hand, it is advisable for [主体B] to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.</p>
+                    <p><strong>二段（终极融合定稿）：</strong>What is presented above, apparently, reveals a noteworthy phenomenon concerning [主题词]. Then, what accounts for it? For one thing, in recent years, contemporary society has been characterized by rising living standards and rapid social progress, which has encouraged people to pursue a better quality of life and enjoy a wider range of choices. For another, the practical value of [主题词] should never be overlooked. To be specific, [主题词/代称] can not only help [人群] [动词好处1] but also enable them to [动词好处2], thus contributing to their overall well-being.</p>
+                    <p><strong>三段（正负通杀首句 + 双主体建议）：</strong>In the final analysis, I am convinced that this phenomenon deserves our attention and further consideration. On the one hand, [复数主体A] are supposed to offer stronger support and guidance for [主题词] (负面换 take effective measures to address [负面主题]). On the other hand, it is advisable for [主体B] to make active and rational efforts in this regard so that we can build a more harmonious and vibrant society.</p>
                   </>
                 ) : (
                   <>

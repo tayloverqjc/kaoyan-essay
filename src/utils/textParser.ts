@@ -206,6 +206,10 @@ const SPELLING_TRAP_SYLLABLES: Record<string, string> = {
   widespread: 'wide·spread',
   reliance: 're·li·ance',
   contrasting: 'con·trast·ing',
+  consideration: 'con·sid·er·a·tion',
+  overlooked: 'o·ver·looked',
+  contributing: 'con·trib·ut·ing',
+  encouraged: 'en·cour·aged',
 };
 
 /** Heuristic syllable splitter fallback for essay vocab words >= 9 letters */
